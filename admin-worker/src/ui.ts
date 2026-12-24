@@ -444,7 +444,7 @@ async function renderTab() {
   };
   if (attrMap[t]) return renderAttributeManager(main, attrMap[t]);
 
-  const downloadMap: Record<string, { group: string; title: string; intro: string; publicPath: string }> = {
+  const downloadMap = {
     'downloads/catalogue':     { group: 'catalogue',     title: 'Catalogue files',     publicPath: '/catalogue',     intro: 'The PDFs shown on panelart.in/catalogue. Edit label, description, size, link to the file and reorder. Upload new PDFs by sending the file to Claude or dropping it in public/downloads/ in the repo, then paste the served path here (e.g. /downloads/my-file.pdf).' },
     'downloads/certification': { group: 'certification', title: 'Certification files', publicPath: '/certification', intro: 'The PDFs shown on panelart.in/certification. Same flow as above \u2014 drop a file in public/certifications/ and paste /certifications/my-file.pdf below.' },
   };
