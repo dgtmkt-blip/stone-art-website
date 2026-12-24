@@ -6,10 +6,15 @@ import { PageHero } from "@/components/PageHero";
 import { ProductMedia } from "@/components/ProductMedia";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("about-the-product");
+const introBody = str(page, "intro_body", "Stoneart veneer is created by carefully separating a fine layer from natural slate and quartz. The result retains the exact colour, grain and texture of the parent stone \u2014 because it is the stone \u2014 while weighing only a fraction of a conventional slab.\n\nThat combination \u2014 the honest character of natural stone with a flexible backing \u2014 is what lets Stoneart clad walls, furniture and curved surfaces that solid stone could never reach.").split(/\n\n+/);
 
 export const metadata: Metadata = {
-  title: "The Product: Thin, Flexible Stone Veneer",
+  title: page.metaTitle || "The Product: Thin, Flexible Stone Veneer",
   description:
+    page.metaDescription ||
     "What Stoneart stone veneer is: a thin layer of real stone on a flexible backing, light enough for walls, furniture and curved surfaces.",
   alternates: { canonical: "/about/the-product" },
 };
@@ -24,42 +29,36 @@ export default function TheProductPage() {
   return (
     <>
       <PageHero
-        eyebrow="About Us"
-        title="The Product"
-        description="What Stoneart is, and how a thin slice of genuine stone becomes an architectural surface."
+        eyebrow={str(page, "hero_eyebrow", "About Us")}
+        title={str(page, "hero_heading", "The Product")}
+        description={str(page, "hero_subheading", "What Stoneart is, and how a thin slice of genuine stone becomes an architectural surface.")}
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "About Us", href: "/about" },
           { label: "The Product" },
         ]}
         tone="slate"
-        image="/images/site/banners/about-the-product.webp"
+        image={str(page, "hero_image", "/images/site/banners/about-the-product.webp")}
       />
 
       <section className="py-24 md:py-32">
         <Container wide className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
           <Reveal className="order-2 lg:order-1">
             <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.24em] text-ember">
-              What is Stoneart?
+              {str(page, "intro_eyebrow", "What is Stoneart?")}
             </p>
             <h2 className="text-[clamp(28px,4vw,42px)] font-normal leading-tight">
-              A thin slice of genuine stone
+              {str(page, "intro_heading", "A thin slice of genuine stone")}
             </h2>
-            <p className="mt-6 text-[16px] leading-relaxed text-stone-600">
-              Stoneart veneer is created by carefully separating a fine layer from natural slate
-              and quartz. The result retains the exact colour, grain and texture of the parent
-              stone — because it is the stone — while weighing only a fraction of a conventional
-              slab.
-            </p>
-            <p className="mt-4 text-[16px] leading-relaxed text-stone-600">
-              That combination — the honest character of natural stone with a flexible backing —
-              is what lets Stoneart clad walls, furniture and curved surfaces that solid stone
-              could never reach.
-            </p>
+            {introBody.map((p, i) => (
+              <p key={i} className={i === 0 ? "mt-6 text-[16px] leading-relaxed text-stone-600" : "mt-4 text-[16px] leading-relaxed text-stone-600"}>
+                {p}
+              </p>
+            ))}
           </Reveal>
           <Reveal delay={2} className="order-1 lg:order-2">
             <ProductMedia
-              src="/images/site/about/the-product-sheet-detail.webp"
+              src={str(page, "intro_image", "/images/site/about/the-product-sheet-detail.webp")}
               tone="slate"
               alt="Natural stone veneer sheet detail"
               sizes="(min-width: 1024px) 520px, 100vw"
@@ -136,10 +135,10 @@ export default function TheProductPage() {
       </section>
 
       <CTASection
-        eyebrow="Specify With Confidence"
-        title="Need the technical detail?"
+        eyebrow={str(page, "cta_eyebrow", "Specify With Confidence")}
+        title={str(page, "cta_heading", "Need the technical detail?")}
         tone="graphite"
-        actions={[{ label: "View Technical Data", href: "/about/technical-data" }]}
+        actions={[{ label: str(page, "cta_label", "View Technical Data"), href: str(page, "cta_href", "/about/technical-data") }]}
       />
     </>
   );

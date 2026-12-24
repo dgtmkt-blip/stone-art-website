@@ -474,10 +474,14 @@ function stringOrNull(v: unknown): string | null {
 }
 
 async function handlePublish(env: Env): Promise<Response> {
-  if (!env.DEPLOY_HOOK_URL) {
-    return jsonErr(503, "deploy_hook_not_configured");
-  }
-  const r = await fetch(env.DEPLOY_HOOK_URL, { method: "POST" });
+  // Pull the current deploy hook URL from the existing settings table
+  // (jsonb value, e.g. { url: "https://api.cloudflare.com/..." }). Falls
+  // back to the DEPLOY_HOOK_URL env secret for backwards compatibility.
+  const sql = neon(env.DATABASE_URL);
+  const rows = (await sql`SELECT value FROM settings WHERE key = 'deploy_hook_url'`) as { value: { url?: string } | null }[];
+  const url = rows[0]?.value?.url || env.DEPLOY_HOOK_URL || "";
+  if (!url) return jsonErr(503, "deploy_hook_not_configured");
+  const r = await fetch(url, { method: "POST" });
   if (!r.ok) {
     console.error("Deploy hook failed:", r.status, await r.text());
     return jsonErr(502, "deploy_hook_failed");

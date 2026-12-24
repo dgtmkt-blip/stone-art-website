@@ -6,11 +6,15 @@ import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { faqJsonLd } from "@/lib/structured-data";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("price");
 
 export const metadata: Metadata = {
-  title: { absolute: "Stone Veneer Price in India — Per Sq Ft Guide | Stoneart" },
+  title: page.metaTitle ? { absolute: page.metaTitle } : { absolute: "Stone Veneer Price in India \u2014 Per Sq Ft Guide | Stoneart" },
   description:
-    "Honest 2026 guide to flexible stone veneer pricing in India — what drives the per-square-foot price, MOQ, lead times and how to read a quote. Request a quote from Stoneart, Kolkata.",
+    page.metaDescription ||
+    "Honest 2026 guide to flexible stone veneer pricing in India \u2014 what drives the per-square-foot price, MOQ, lead times and how to read a quote. Request a quote from Stoneart, Kolkata.",
   alternates: { canonical: "/price" },
 };
 
@@ -91,36 +95,27 @@ export default function PricePage() {
     <>
       <JsonLd data={faqJsonLd(faqs)} />
       <PageHero
-        eyebrow="Pricing"
-        title="Stone veneer price in India — a buyer's guide"
-        description="What actually drives the price of flexible stone veneer, how MOQ changes the per-square-foot number, and how to request a quote that reflects your project."
+        eyebrow={str(page, "hero_eyebrow", "Pricing")}
+        title={str(page, "hero_heading", "Stone veneer price in India \u2014 a buyer's guide")}
+        description={str(page, "hero_subheading", "What actually drives the price of flexible stone veneer, how MOQ changes the per-square-foot number, and how to request a quote that reflects your project.")}
         breadcrumbs={crumbs}
         tone="sand"
-        image="/images/site/banners/poly-stone.webp"
+        image={str(page, "hero_image", "/images/site/banners/poly-stone.webp")}
       />
 
       <section className="py-20 md:py-28">
         <Container wide className="max-w-4xl">
           <Reveal>
             <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.24em] text-ember">
-              The honest version
+              {str(page, "intro_eyebrow", "The honest version")}
             </p>
             <h2 className="text-[clamp(28px,4vw,40px)] font-normal leading-tight text-stone-900">
-              Flexible stone veneer is a quarry-linked product. Price moves with the order.
+              {str(page, "intro_heading", "Flexible stone veneer is a quarry-linked product. Price moves with the order.")}
             </h2>
             <div className="mt-6 space-y-4 text-[16px] leading-relaxed text-stone-600">
-              <p>
-                You will find Indian flexible stone veneer advertised from very low per-square-foot
-                figures on marketplaces — and that number is almost always a wholesale starting point
-                for a specific stone, size and MOQ, not the price you will actually pay once finish,
-                backing and freight are added. Treat any single number you read online as a
-                conversation opener, not a quotation.
-              </p>
-              <p>
-                At Stoneart we quote per project because that is the only pricing that holds. A fair
-                quote reads the whole order: which stone, which size, which finish, how many square
-                metres, where it is going and when. The six factors below are how we build it.
-              </p>
+              {str(page, "intro_body", "You will find Indian flexible stone veneer advertised from very low per-square-foot figures on marketplaces \u2014 and that number is almost always a wholesale starting point for a specific stone, size and MOQ, not the price you will actually pay once finish, backing and freight are added. Treat any single number you read online as a conversation opener, not a quotation.\n\nAt Stoneart we quote per project because that is the only pricing that holds. A fair quote reads the whole order: which stone, which size, which finish, how many square metres, where it is going and when. The six factors below are how we build it.").split(/\n\s*\n/).map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
             </div>
           </Reveal>
         </Container>
@@ -201,9 +196,9 @@ export default function PricePage() {
       </section>
 
       <CTASection
-        eyebrow="Get a Tailored Quote"
-        title="Tell us about your project, we will quote the right stone"
-        description="Share the brief — stone, area, finish, destination — and we will come back with a quotation that stands up to comparison."
+        eyebrow={str(page, "cta_eyebrow", "Get a Tailored Quote")}
+        title={str(page, "cta_heading", "Tell us about your project, we will quote the right stone")}
+        description={str(page, "cta_body", "Share the brief \u2014 stone, area, finish, destination \u2014 and we will come back with a quotation that stands up to comparison.")}
         tone="sand"
         actions={[
           { label: "Request a Quote", href: "/contact" },

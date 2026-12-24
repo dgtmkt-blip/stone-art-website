@@ -3,12 +3,15 @@ import { Container } from "@/components/Container";
 import { PageHero } from "@/components/PageHero";
 import { ProjectFilterGrid } from "@/components/ProjectFilterGrid";
 import { projects } from "@/lib/data/projects";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("projects");
 
 export const metadata: Metadata = {
-  title: "Projects Using Stoneart Stone Veneer",
+  title: page.metaTitle || "Projects Using Stoneart Stone Veneer",
   description:
+    page.metaDescription ||
     "A gallery of architectural projects specifying Stoneart natural stone and Poly Stone surfaces.",
-  // Placeholder projects: keep out of search results until real project content replaces them.
   robots: { index: false },
 };
 
@@ -16,12 +19,12 @@ export default function ProjectsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Our Work"
-        title="Projects"
-        description="A selection of residential, hospitality, commercial, retail and furniture projects."
+        eyebrow={str(page, "hero_eyebrow", "Our Work")}
+        title={str(page, "hero_heading", "Projects")}
+        description={str(page, "hero_subheading", "A selection of residential, hospitality, commercial, retail and furniture projects.")}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Projects" }]}
         tone="silver"
-        image="/images/site/banners/projects.webp"
+        image={str(page, "hero_image", "/images/site/banners/projects.webp")}
       />
       <section className="py-20 md:py-28">
         <Container wide>

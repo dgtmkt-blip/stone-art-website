@@ -5,10 +5,14 @@ import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { SpecificationTable } from "@/components/SpecificationTable";
 import { CATEGORY_META, naturalStoneProducts, polyStoneProducts } from "@/lib/data/products";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("about-technical-data");
 
 export const metadata: Metadata = {
-  title: "Stone Veneer Technical Data & Sheet Sizes",
+  title: page.metaTitle || "Stone Veneer Technical Data & Sheet Sizes",
   description:
+    page.metaDescription ||
     "Stoneart stone veneer sheet sizes, thickness, backing and technical information for architects, specifiers and contractors.",
   alternates: { canonical: "/about/technical-data" },
 };

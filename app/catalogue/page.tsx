@@ -7,11 +7,15 @@ import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { downloadGroups } from "@/lib/data/downloads";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("catalogue");
 
 export const metadata: Metadata = {
-  title: "Stoneart Product Catalogue — Download",
+  title: page.metaTitle || "Stoneart Product Catalogue \u2014 Download",
   description:
-    "Download the complete Stoneart natural stone veneer product catalogue — every colour, finish and sheet size at a glance.",
+    page.metaDescription ||
+    "Download the complete Stoneart natural stone veneer product catalogue \u2014 every colour, finish and sheet size at a glance.",
   alternates: { canonical: "/catalogue" },
 };
 
@@ -27,24 +31,19 @@ export default function CataloguePage() {
     <>
       <JsonLd data={breadcrumbJsonLd(breadcrumbItems)} />
       <PageHero
-        eyebrow="Download"
-        title="Product Catalogue"
-        description="The complete Stoneart product reference — every stone, every finish, every sheet size at a glance."
+        eyebrow={str(page, "hero_eyebrow", "Download")}
+        title={str(page, "hero_heading", "Product Catalogue")}
+        description={str(page, "hero_subheading", "The complete Stoneart product reference \u2014 every stone, every finish, every sheet size at a glance.")}
         breadcrumbs={breadcrumbItems}
         tone="slate"
+        image={str(page, "hero_image", "")}
       />
 
       <section className="py-20 md:py-28">
         <Container wide className="max-w-3xl">
           <Reveal>
-            <h2 className="font-display text-[26px] text-stone-900">What&rsquo;s inside</h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-stone-600">
-              The Stoneart catalogue is the reference specifiers and designers reach for first.
-              It covers every natural stone veneer in the range with colour, finish, backing and
-              sheet-size details, alongside photographs of each stone. Click <strong>View</strong>
-              to open the catalogue in a popup, or <strong>Download</strong> to save a copy for
-              offline use.
-            </p>
+            <h2 className="font-display text-[26px] text-stone-900">{str(page, "intro_heading", "What\u2019s inside")}</h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-stone-600" dangerouslySetInnerHTML={{ __html: str(page, "intro_body", "The Stoneart catalogue is the reference specifiers and designers reach for first. It covers every natural stone veneer in the range with colour, finish, backing and sheet-size details, alongside photographs of each stone. Click <strong>View</strong> to open the catalogue in a popup, or <strong>Download</strong> to save a copy for offline use.") }} />
           </Reveal>
         </Container>
       </section>
@@ -62,9 +61,9 @@ export default function CataloguePage() {
       </section>
 
       <CTASection
-        eyebrow="Prefer a Conversation?"
-        title="Want samples or a project-specific brief?"
-        description="Our team can send physical samples and specification advice for your project."
+        eyebrow={str(page, "cta_eyebrow", "Prefer a Conversation?")}
+        title={str(page, "cta_heading", "Want samples or a project-specific brief?")}
+        description={str(page, "cta_body", "Our team can send physical samples and specification advice for your project.")}
         tone="slate"
         actions={[{ label: "Contact Us", href: "/contact" }]}
       />

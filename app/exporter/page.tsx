@@ -7,11 +7,15 @@ import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { faqJsonLd } from "@/lib/structured-data";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("exporter");
 
 export const metadata: Metadata = {
-  title: { absolute: "Stone Veneer Exporter from India | Stoneart Kolkata" },
+  title: page.metaTitle ? { absolute: page.metaTitle } : { absolute: "Stone Veneer Exporter from India | Stoneart Kolkata" },
   description:
-    "Natural & flexible stone veneer exporter from India — Stoneart manufactures in Kolkata and ships slate, quartzite, sandstone, marble & Poly Stone cladding worldwide. FOB / CIF, HS 6802 / 2515 / 2516.",
+    page.metaDescription ||
+    "Natural & flexible stone veneer exporter from India \u2014 Stoneart manufactures in Kolkata and ships slate, quartzite, sandstone, marble & Poly Stone cladding worldwide. FOB / CIF, HS 6802 / 2515 / 2516.",
   alternates: { canonical: "/exporter" },
 };
 
@@ -103,40 +107,27 @@ export default function ExporterPage() {
     <>
       <JsonLd data={faqJsonLd(faqs)} />
       <PageHero
-        eyebrow="Export"
-        title="Natural stone veneer exporter from India"
-        description="Flexible stone veneer and Poly Stone cladding, manufactured in Kolkata and shipped worldwide to architects, distributors and project buyers."
+        eyebrow={str(page, "hero_eyebrow", "Export")}
+        title={str(page, "hero_heading", "Natural stone veneer exporter from India")}
+        description={str(page, "hero_subheading", "Flexible stone veneer and Poly Stone cladding, manufactured in Kolkata and shipped worldwide to architects, distributors and project buyers.")}
         breadcrumbs={crumbs}
         tone="slate"
-        image="/images/site/banners/natural-stone.webp"
+        image={str(page, "hero_image", "/images/site/banners/natural-stone.webp")}
       />
 
       <section className="py-20 md:py-28">
         <Container wide className="grid grid-cols-1 gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
           <Reveal>
             <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.24em] text-ember">
-              Why buy from Stoneart
+              {str(page, "intro_eyebrow", "Why buy from Stoneart")}
             </p>
             <h2 className="text-[clamp(28px,4vw,42px)] font-normal leading-tight text-stone-900">
-              A manufacturer, not a reseller — direct from Kolkata.
+              {str(page, "intro_heading", "A manufacturer, not a reseller \u2014 direct from Kolkata.")}
             </h2>
             <div className="mt-6 space-y-4 text-[16px] leading-relaxed text-stone-600">
-              <p>
-                Panelart Decor Pvt Ltd manufactures Stoneart flexible natural stone veneer at its own
-                facility in Kolkata, India. Every sheet is cut, backed, finished and quality-graded in
-                house — so when you buy from us you are buying from the factory, not a trading desk.
-              </p>
-              <p>
-                The product range covers genuine slate, quartzite, sandstone and marble veneer in 1.5 – 2
-                mm thickness, plus large-format Poly Stone wall cladding at 3 – 4 mm. Standard sheet
-                sizes are 610 × 1220 mm and 1220 × 2440 mm; custom cut-to-size is available for project
-                orders.
-              </p>
-              <p>
-                As an India-based manufacturer we offer competitive mill pricing, a broad stone
-                selection, and the documentation and export experience required by serious B2B buyers
-                in the United States, Europe, the Middle East and Asia-Pacific.
-              </p>
+              {str(page, "intro_body", "Panelart Decor Pvt Ltd manufactures Stoneart flexible natural stone veneer at its own facility in Kolkata, India. Every sheet is cut, backed, finished and quality-graded in house \u2014 so when you buy from us you are buying from the factory, not a trading desk.\n\nThe product range covers genuine slate, quartzite, sandstone and marble veneer in 1.5 \u2013 2 mm thickness, plus large-format Poly Stone wall cladding at 3 \u2013 4 mm. Standard sheet sizes are 610 \u00d7 1220 mm and 1220 \u00d7 2440 mm; custom cut-to-size is available for project orders.\n\nAs an India-based manufacturer we offer competitive mill pricing, a broad stone selection, and the documentation and export experience required by serious B2B buyers in the United States, Europe, the Middle East and Asia-Pacific.").split(/\n\s*\n/).map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
             </div>
           </Reveal>
           <Reveal delay={2}>
@@ -257,9 +248,9 @@ export default function ExporterPage() {
       </section>
 
       <CTASection
-        eyebrow="Start an Enquiry"
-        title="Ready to specify Stoneart for an export project?"
-        description="Share your project brief, surface area and destination port. We will come back with a formal FOB or CIF quote and a sample folder."
+        eyebrow={str(page, "cta_eyebrow", "Start an Enquiry")}
+        title={str(page, "cta_heading", "Ready to specify Stoneart for an export project?")}
+        description={str(page, "cta_body", "Share your project brief, surface area and destination port. We will come back with a formal FOB or CIF quote and a sample folder.")}
         tone="slate"
         actions={[
           { label: "Request a Quote", href: "/contact" },

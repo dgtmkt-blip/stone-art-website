@@ -199,6 +199,7 @@ const NAV_TREE = [
   { id:'dashboard',                 label:'Dashboard',  icon:'\u25A6' },
   { id:'setting', label:'Setting', icon:'\u2699', children: [
     { id:'setting/seo',             label:'Global SEO & Tracking' },
+    { id:'setting/publish',         label:'Publish setup' },
   ]},
   { id:'media',                     label:'Media',      icon:'\u25B0' },
   // One entry per singleton page in app/. Dynamic routes (/products/[slug],
@@ -221,7 +222,12 @@ const NAV_TREE = [
     { id:'pages/certification',         label:'About Product \u2014 Certification' },
     { id:'pages/projects',              label:'Projects \u2014 Listing' },
     { id:'pages/blog',                  label:'Blog \u2014 Listing' },
-    { id:'pages/catalogue',             label:'Download / Catalogue' },
+    // Download dropdown on the public site has TWO children: Catalogue and
+    // Certification. Certification is already editable under About Product
+    // above; this alias row mirrors the public nav so it is also reachable
+    // from the Download group. Both rows open the same page editor.
+    { id:'pages/catalogue',             label:'Download \u2014 Catalogue' },
+    { id:'pages/certification',         label:'Download \u2014 Certification' },
     { id:'pages/contact',               label:'Contact' },
     { id:'pages/exporter',              label:'(SEO) Exporter' },
     { id:'pages/manufacturer',          label:'(SEO) Manufacturer' },
@@ -309,7 +315,9 @@ $('publishBtn').addEventListener('click', async () => {
   if (r.ok) { toast('Publish started — live in ~1-2 min.'); return; }
   const err = await r.json().catch(() => ({ error:'publish_failed' }));
   if (err.error === 'deploy_hook_not_configured') {
-    alert('Self-serve publish needs a Cloudflare deploy hook.\\n\\nAsk Claude to set it up (one-time, ~10 min). Until then, Claude needs to run the deploy for you.\\n\\nYour DB changes are safely saved either way.');
+    alert('Self-serve publish needs a Cloudflare deploy hook URL.\\n\\nOpen Setting \u2192 Publish setup, paste your Cloudflare Workers Builds deploy hook URL, and click Save. Then try Publish again.\\n\\nYour DB edits are safely saved either way.');
+    STATE.activeTab = 'setting/publish';
+    renderActiveTab();
   } else {
     toast('Publish failed — try again, or ask Claude.', 'error');
   }
@@ -418,6 +426,7 @@ async function renderTab() {
   if (t === 'products/products')      return renderProductsTab(main);
   if (t.startsWith('pages/'))         return renderPageEditor(main, t.slice('pages/'.length));
   if (t === 'setting/seo')            return renderGlobalSeoPlaceholder(main);
+  if (t === 'setting/publish')        return renderPublishSetup(main);
 
   // Attribute managers — one page per attribute kind, matching the
   // Colour Family / Finish / Sheet Size / Backing / Features rows shown
@@ -549,9 +558,35 @@ const PAGE_FIELD_PRESETS = {
     { k:'final_cta_secondary_label',  label:'Secondary button text (phone)',           type:'text' },
   ],
   about: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                               type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                             type:'text' },
     { k:'hero_eyebrow',     label:'Eyebrow',                                         type:'text' },
-    { k:'hero_heading',     label:'Hero heading',                                    type:'text' },
-    { k:'intro_body',       label:'Intro / story (long)',                            type:'textarea', rows:8 },
+    { k:'hero_heading',     label:'Hero heading (H1)',                               type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                type:'textarea', rows:3 },
+    { group:'MATERIAL PHILOSOPHY section' },
+    { k:'intro_image',      label:'Section image',                                   type:'image' },
+    { k:'intro_eyebrow',    label:'Eyebrow',                                         type:'text' },
+    { k:'intro_heading',    label:'Section heading',                                 type:'text' },
+    { k:'intro_body',       label:'Section body',                                    type:'textarea', rows:8 },
+    { group:'EXPLORE FURTHER section (3 link cards)' },
+    { k:'explore_eyebrow',  label:'Eyebrow',                                         type:'text' },
+    { k:'explore_heading',  label:'Section heading',                                 type:'text' },
+    { k:'explore_card_1_title',       label:'Card 1 title',                          type:'text' },
+    { k:'explore_card_1_description', label:'Card 1 description',                    type:'text' },
+    { k:'explore_card_1_href',        label:'Card 1 link',                           type:'text' },
+    { k:'explore_card_2_title',       label:'Card 2 title',                          type:'text' },
+    { k:'explore_card_2_description', label:'Card 2 description',                    type:'text' },
+    { k:'explore_card_2_href',        label:'Card 2 link',                           type:'text' },
+    { k:'explore_card_3_title',       label:'Card 3 title',                          type:'text' },
+    { k:'explore_card_3_description', label:'Card 3 description',                    type:'text' },
+    { k:'explore_card_3_href',        label:'Card 3 link',                           type:'text' },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                     type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                     type:'text' },
+    { k:'cta_body',         label:'CTA body',                                        type:'textarea', rows:2 },
+    { k:'cta_label',        label:'CTA button text',                                 type:'text' },
+    { k:'cta_href',         label:'CTA button link',                                 type:'text' },
   ],
   contact: [
     { group:'HERO BANNER' },
@@ -574,9 +609,161 @@ const PAGE_FIELD_PRESETS = {
     { k:'form_heading',     label:'Form heading (above the form)',                                    type:'text' },
     { k:'form_body',        label:'Form sub-text',                                                    type:'textarea', rows:2 },
   ],
-  exporter:     [{ k:'hero_eyebrow', label:'Eyebrow', type:'text' }, { k:'hero_heading', label:'Hero heading', type:'text' }, { k:'intro_body', label:'Intro body', type:'textarea', rows:6 }],
-  manufacturer: [{ k:'hero_eyebrow', label:'Eyebrow', type:'text' }, { k:'hero_heading', label:'Hero heading', type:'text' }, { k:'intro_body', label:'Intro body', type:'textarea', rows:6 }],
-  price:        [{ k:'hero_eyebrow', label:'Eyebrow', type:'text' }, { k:'hero_heading', label:'Hero heading', type:'text' }, { k:'intro_body', label:'Intro body', type:'textarea', rows:6 }],
+  exporter: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'INTRO \u2014 Why buy from Stoneart' },
+    { k:'intro_eyebrow',    label:'Eyebrow',                                                        type:'text' },
+    { k:'intro_heading',    label:'Intro heading',                                                  type:'text' },
+    { k:'intro_body',       label:'Intro body (paragraphs \u2014 separate with blank lines)',       type:'textarea', rows:10 },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_body',         label:'CTA body',                                                       type:'textarea', rows:2 },
+  ],
+  manufacturer: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'INTRO \u2014 The factory' },
+    { k:'intro_eyebrow',    label:'Eyebrow',                                                        type:'text' },
+    { k:'intro_heading',    label:'Intro heading',                                                  type:'text' },
+    { k:'intro_body',       label:'Intro body',                                                     type:'textarea', rows:10 },
+    { k:'intro_image',      label:'Intro image',                                                    type:'image' },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_body',         label:'CTA body',                                                       type:'textarea', rows:2 },
+  ],
+  price: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'INTRO \u2014 The honest version' },
+    { k:'intro_eyebrow',    label:'Eyebrow',                                                        type:'text' },
+    { k:'intro_heading',    label:'Intro heading',                                                  type:'text' },
+    { k:'intro_body',       label:'Intro body',                                                     type:'textarea', rows:8 },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_body',         label:'CTA body',                                                       type:'textarea', rows:2 },
+  ],
+
+  // About Us group \u2014 overview page
+  'about-the-product': [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'INTRO \u2014 What is Stoneart?' },
+    { k:'intro_eyebrow',    label:'Eyebrow',                                                        type:'text' },
+    { k:'intro_heading',    label:'Intro heading',                                                  type:'text' },
+    { k:'intro_body',       label:'Intro body (two paragraphs \u2014 separate with blank line)',    type:'textarea', rows:8 },
+    { k:'intro_image',      label:'Intro image',                                                    type:'image' },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_label',        label:'CTA button text',                                                type:'text' },
+    { k:'cta_href',         label:'CTA button link',                                                type:'text' },
+  ],
+  'about-why-stoneart': [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+  ],
+  'about-technical-data': [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'OVERVIEW section' },
+    { k:'overview_heading', label:'Overview heading',                                               type:'text' },
+    { k:'overview_body',    label:'Overview body',                                                  type:'textarea', rows:3 },
+    { group:'SHEET SIZES section' },
+    { k:'sizes_heading',    label:'Sheet Sizes heading',                                            type:'text' },
+    { group:'DOWNLOADS section' },
+    { k:'downloads_heading',label:'Downloads heading',                                              type:'text' },
+    { k:'downloads_body',   label:'Downloads body',                                                 type:'textarea', rows:2 },
+  ],
+
+  catalogue: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'WHAT\u2019S INSIDE section' },
+    { k:'intro_heading',    label:'Section heading',                                                type:'text' },
+    { k:'intro_body',       label:'Body paragraph (supports <strong> tags)',                        type:'textarea', rows:5 },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_body',         label:'CTA body',                                                       type:'textarea', rows:2 },
+  ],
+
+  projects: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+  ],
+
+  blog: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_body',         label:'CTA body',                                                       type:'textarea', rows:2 },
+  ],
+
+  'products-list': [
+    { group:'HERO BANNER' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+  ],
+
+  privacy: [
+    { group:'HERO BANNER' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { group:'POLICY BODY' },
+    { k:'body',             label:'Policy body (separate paragraphs with blank lines; supports <a> tags)', type:'textarea', rows:15 },
+  ],
+
+  terms: [
+    { group:'HERO BANNER' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { group:'TERMS BODY' },
+    { k:'body',             label:'Terms body (separate paragraphs with blank lines; supports <a> tags)', type:'textarea', rows:15 },
+  ],
 };
 
 async function renderPageEditor(main, slug) {
@@ -629,6 +816,10 @@ async function renderPageEditor(main, slug) {
     'home',
     'contact',
     'manufacturing', 'backing', 'packing', 'installation', 'certification',
+    'about', 'about-the-product', 'about-why-stoneart', 'about-technical-data',
+    'catalogue', 'projects', 'blog', 'products-list',
+    'privacy', 'terms',
+    'exporter', 'manufacturer', 'price',
   ]);
   if (WIRED_PAGES.has(slug)) {
     main.appendChild(el('div', { class:'mb-5 p-3 rounded', style:'background:#eaf5ea;border:1px solid #9fcc9f;color:#2a6b2d;font-size:12px;max-width:64rem' }, [
@@ -863,6 +1054,71 @@ const CUSTOM_EVENT_SPECS = [
   { key:'form_submit',    fires:'Submit clicked (success or failure)',   status:'live' },
   { key:'file_download',  fires:'Resource catalog PDF downloaded',       status:'pending' },
 ];
+
+async function renderPublishSetup(main) {
+  main.innerHTML = '<p class="text-stone-500 text-[13px]">Loading\u2026</p>';
+  const r = await api('/api/settings/deploy_hook_url');
+  const current = r.ok ? ((await r.json()).value?.url || '') : '';
+
+  main.innerHTML = '';
+  const header = el('div', { class:'mb-6' }, [
+    el('p', { class:'text-[11px] font-semibold uppercase tracking-[0.08em]', style:'color:var(--stone-500)' }, 'PUBLISH SETUP'),
+    el('h2', { class:'font-display text-[26px] mt-1' }, 'How the Publish button reaches the live site'),
+    el('p', { class:'text-stone-500 text-[13px] mt-1' }, 'One-time setup. After this is saved, clicking Publish rebuilds and deploys panelart.in in ~1\u20132 minutes.'),
+  ]);
+  main.appendChild(header);
+
+  const steps = el('div', { class:'card p-6 mb-6 text-[14px] leading-relaxed', style:'max-width:64rem' }, [
+    el('p', { class:'font-semibold text-stone-900 mb-3' }, 'Get the deploy hook URL from Cloudflare (once):'),
+    el('ol', { class:'list-decimal pl-6 space-y-2 text-stone-700' }, [
+      el('li', {}, 'Open the Cloudflare dashboard \u2192 Workers & Pages \u2192 stone-art-website.'),
+      el('li', {}, 'Settings tab \u2192 Build \u2192 Connect \u2192 authorize GitHub \u2192 pick dgtmkt-blip/stone-art-website \u2192 branch redesign-v2.'),
+      el('li', {}, 'Build command: npm install && npm run build'),
+      el('li', {}, 'Deploy command: npx wrangler deploy'),
+      el('li', {}, 'Add build variable DATABASE_URL (copy from the Worker\u2019s own Variables tab).'),
+      el('li', {}, 'Save \u2192 scroll down to Deploy hooks \u2192 Create hook \u201cadmin-publish\u201d \u2192 copy the URL.'),
+      el('li', {}, 'Paste the URL below and click Save.'),
+    ]),
+  ]);
+  main.appendChild(steps);
+
+  const card = el('div', { class:'card p-6', style:'max-width:48rem' });
+  card.appendChild(el('label', { class:'label' }, 'CLOUDFLARE DEPLOY HOOK URL'));
+  const input = el('input', { class:'input', type:'url', placeholder:'https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/\u2026' });
+  input.value = current;
+  card.appendChild(input);
+  card.appendChild(el('p', { class:'text-[12px] text-stone-500 mt-2' }, 'Stored in the database. The Publish button POSTs here when you click it.'));
+
+  const row = el('div', { class:'flex gap-3 mt-5' });
+  const saveBtn = el('button', { class:'btn btn-primary' }, 'Save');
+  const testBtn = el('button', { class:'btn btn-ghost' }, 'Save & fire a test deploy');
+  row.appendChild(saveBtn);
+  row.appendChild(testBtn);
+  card.appendChild(row);
+  main.appendChild(card);
+
+  const save = async () => {
+    const v = input.value.trim();
+    const r2 = await api('/api/settings/deploy_hook_url', { method:'PUT', body: JSON.stringify({ value: { url: v } }) });
+    if (!r2.ok) { toast('Could not save \u2014 try again.', 'error'); return false; }
+    toast(v ? 'Saved.' : 'Cleared.');
+    return true;
+  };
+
+  saveBtn.addEventListener('click', async () => { saveBtn.disabled = true; await save(); saveBtn.disabled = false; });
+  testBtn.addEventListener('click', async () => {
+    testBtn.disabled = true; testBtn.textContent = 'Saving\u2026';
+    if (!(await save())) { testBtn.disabled = false; testBtn.textContent = 'Save & fire a test deploy'; return; }
+    testBtn.textContent = 'Firing\u2026';
+    const r3 = await api('/api/publish', { method:'POST' });
+    testBtn.disabled = false; testBtn.textContent = 'Save & fire a test deploy';
+    if (r3.ok) toast('Test deploy fired. Live in ~1\u20132 min.');
+    else {
+      const err = await r3.json().catch(() => ({}));
+      toast('Test failed: ' + (err.error || 'unknown'), 'error');
+    }
+  });
+}
 
 async function renderGlobalSeoPlaceholder(main) {
   main.innerHTML = '<p class="text-stone-500 text-[13px]">Loading…</p>';

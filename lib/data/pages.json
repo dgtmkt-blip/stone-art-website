@@ -5,9 +5,31 @@
     "metaTitle": "About Stoneart | Panelart Decor | Natural Stone Craftsmen",
     "metaDescription": "Family-run Kolkata workshop producing flexible slate, quartzite and travertine veneer since 2008. Factory-direct exports to 40+ countries.",
     "sections": {
-      "intro_body": "",
-      "hero_eyebrow": "About us",
-      "hero_heading": "Three generations of stone."
+      "cta_body": "Our team can help you choose the right Stoneart surface for your next project.",
+      "cta_href": "/contact",
+      "cta_label": "Contact Us",
+      "hero_image": "/images/site/banners/about.webp",
+      "intro_body": "Panelart Decor built Stoneart around a simple idea: real stone should be usable wherever a designer needs it, not only where a solid slab can go. By separating a fine layer of genuine slate and quartz and bonding it to a flexible backing, Stoneart keeps the authentic character of stone — its grain, its colour variation, its weight of presence — while opening it up to curved surfaces, furniture and large-format architectural applications.",
+      "cta_eyebrow": "Talk to Us",
+      "cta_heading": "Have a project in mind?",
+      "intro_image": "/images/site/about/about-landing.webp",
+      "hero_eyebrow": "About Us",
+      "hero_heading": "Stone, understood as architecture",
+      "intro_eyebrow": "Material Philosophy",
+      "intro_heading": "Material honesty, at architectural scale",
+      "hero_image_alt": "Stoneart natural stone veneer surface",
+      "explore_eyebrow": "Explore Further",
+      "explore_heading": "Understand Stoneart in depth",
+      "hero_subheading": "Stoneart is Panelart Decor’s material philosophy in practice — real stone, engineered for the way architects actually build.",
+      "explore_card_1_href": "/about/the-product",
+      "explore_card_2_href": "/about/why-stoneart",
+      "explore_card_3_href": "/about/technical-data",
+      "explore_card_1_title": "The Product",
+      "explore_card_2_title": "Why Stoneart",
+      "explore_card_3_title": "Technical Data",
+      "explore_card_1_description": "What Stoneart is and how it’s constructed.",
+      "explore_card_2_description": "The architectural case for choosing Stoneart.",
+      "explore_card_3_description": "Sheet sizes, specifications and downloads."
     }
   },
   "about-technical-data": {
@@ -15,21 +37,54 @@
     "title": "Technical Data",
     "metaTitle": "Technical Data | Stoneart",
     "metaDescription": "Sheet sizes, thickness, weight and other specs for Stoneart natural and poly stone veneer surfaces.",
-    "sections": {}
+    "sections": {
+      "hero_image": "/images/site/banners/about-technical-data.webp",
+      "hero_eyebrow": "About Us",
+      "hero_heading": "Technical Data",
+      "overview_body": "Figures below summarise the current Stoneart catalogue. Individual products list their own values on their respective product pages.",
+      "sizes_heading": "Sheet Sizes",
+      "downloads_body": "Documents will be published here once approved. Buttons are disabled rather than linking to a placeholder file.",
+      "hero_image_alt": "Stoneart technical data — sheet sizes and specifications",
+      "hero_subheading": "General specifications for professional specification. Individual product pages carry per-product detail.",
+      "overview_heading": "Overview",
+      "downloads_heading": "Downloads"
+    }
   },
   "about-the-product": {
     "slug": "about-the-product",
     "title": "The Product",
     "metaTitle": "The Product | Stoneart",
     "metaDescription": "What Stoneart is and how a thin slice of genuine stone becomes an architectural surface.",
-    "sections": {}
+    "sections": {
+      "cta_href": "/about/technical-data",
+      "cta_label": "View Technical Data",
+      "hero_image": "/images/site/banners/about-the-product.webp",
+      "intro_body": "Stoneart veneer is created by carefully separating a fine layer from natural slate and quartz. The result retains the exact colour, grain and texture of the parent stone — because it is the stone — while weighing only a fraction of a conventional slab.\n\nThat combination — the honest character of natural stone with a flexible backing — is what lets Stoneart clad walls, furniture and curved surfaces that solid stone could never reach.",
+      "cta_eyebrow": "Specify With Confidence",
+      "cta_heading": "Need the technical detail?",
+      "intro_image": "/images/site/about/the-product-sheet-detail.webp",
+      "hero_eyebrow": "About Us",
+      "hero_heading": "The Product",
+      "intro_eyebrow": "What is Stoneart?",
+      "intro_heading": "A thin slice of genuine stone",
+      "hero_image_alt": "Stoneart stone veneer sheet detail",
+      "hero_subheading": "What Stoneart is, and how a thin slice of genuine stone becomes an architectural surface."
+    }
   },
   "about-why-stoneart": {
     "slug": "about-why-stoneart",
     "title": "Why Stoneart",
     "metaTitle": "Why Stoneart | Stoneart",
     "metaDescription": "Six reasons architects specify Stoneart: natural character, lightweight construction, flexibility, versatility, easy handling, distinctive surfaces.",
-    "sections": {}
+    "sections": {
+      "hero_image": "/images/site/banners/about-why-stoneart.webp",
+      "cta_eyebrow": "Ready to Specify?",
+      "cta_heading": "See the full collection",
+      "hero_eyebrow": "About Us",
+      "hero_heading": "Why Stoneart",
+      "hero_image_alt": "Why Stoneart — flexible stone veneer",
+      "hero_subheading": "An architectural material built around design freedom — without giving up material honesty."
+    }
   },
   "backing": {
     "slug": "backing",
@@ -55,14 +110,34 @@
     "title": "Blog",
     "metaTitle": "Blog | Stoneart",
     "metaDescription": "Articles on stone veneer, architectural surfaces and specification.",
-    "sections": {}
+    "sections": {
+      "cta_body": "Tell us what you are building and our team will help you choose the right surface and request samples.",
+      "hero_image": "/images/site/banners/about-why-stoneart.webp",
+      "cta_eyebrow": "Talk to Stoneart",
+      "cta_heading": "Questions about your project?",
+      "hero_eyebrow": "Blog",
+      "hero_heading": "Stone veneer guides and ideas",
+      "hero_image_alt": "Stone veneer blog — guides and ideas",
+      "hero_subheading": "Plain-English guides to flexible stone veneer: how it works, how it compares, and how to choose."
+    }
   },
   "catalogue": {
     "slug": "catalogue",
     "title": "Catalogue",
     "metaTitle": "Catalogue | Stoneart",
     "metaDescription": "Downloadable catalogues and technical data sheets.",
-    "sections": {}
+    "sections": {
+      "cta_body": "Our team can send physical samples and specification advice for your project.",
+      "hero_image": "",
+      "intro_body": "The Stoneart catalogue is the reference specifiers and designers reach for first. It covers every natural stone veneer in the range with colour, finish, backing and sheet-size details, alongside photographs of each stone. Click <strong>View</strong> to open the catalogue in a popup, or <strong>Download</strong> to save a copy for offline use.",
+      "cta_eyebrow": "Prefer a Conversation?",
+      "cta_heading": "Want samples or a project-specific brief?",
+      "hero_eyebrow": "Download",
+      "hero_heading": "Product Catalogue",
+      "intro_heading": "What’s inside",
+      "hero_image_alt": "Stoneart product catalogue download",
+      "hero_subheading": "The complete Stoneart product reference — every stone, every finish, every sheet size at a glance."
+    }
   },
   "certification": {
     "slug": "certification",
@@ -91,7 +166,7 @@
     "sections": {
       "email": "global@panelart.in",
       "hours": "Monday – Saturday · 10:00 AM – 6:30 PM",
-      "phones": "+91 33 4066 0166\n+91 33 2283 0166",
+      "phones": "+91 33 4066 0166\n+91 33 2283 0165",
       "form_body": "Fill in the form and our team will get back to you shortly.",
       "hero_image": "/images/site/banners/contact.webp",
       "intro_body": "We manufacture and supply premium stone surfaces across India. Reach out for quotes, samples, technical data or installation guidance.",
@@ -111,9 +186,17 @@
     "metaTitle": "Natural Stone Veneer Exporter from India | Stoneart",
     "metaDescription": "Direct from the Kolkata factory. FOB Kolkata / Nhava Sheva. Full-container and LCL shipments to 40+ countries.",
     "sections": {
-      "intro_body": "",
-      "hero_eyebrow": "Global exports",
-      "hero_heading": "Natural Stone Veneer Exporter from India."
+      "cta_body": "Share your project brief, surface area and destination port. We will come back with a formal FOB or CIF quote and a sample folder.",
+      "hero_image": "/images/site/banners/natural-stone.webp",
+      "intro_body": "Panelart Decor Pvt Ltd manufactures Stoneart flexible natural stone veneer at its own facility in Kolkata, India. Every sheet is cut, backed, finished and quality-graded in house — so when you buy from us you are buying from the factory, not a trading desk.\n\nThe product range covers genuine slate, quartzite, sandstone and marble veneer in 1.5 – 2 mm thickness, plus large-format Poly Stone wall cladding at 3 – 4 mm. Standard sheet sizes are 610 × 1220 mm and 1220 × 2440 mm; custom cut-to-size is available for project orders.\n\nAs an India-based manufacturer we offer competitive mill pricing, a broad stone selection, and the documentation and export experience required by serious B2B buyers in the United States, Europe, the Middle East and Asia-Pacific.",
+      "cta_eyebrow": "Start an Enquiry",
+      "cta_heading": "Ready to specify Stoneart for an export project?",
+      "hero_eyebrow": "Export",
+      "hero_heading": "Natural stone veneer exporter from India",
+      "intro_eyebrow": "Why buy from Stoneart",
+      "intro_heading": "A manufacturer, not a reseller — direct from Kolkata.",
+      "hero_image_alt": "Natural stone veneer exporter from India",
+      "hero_subheading": "Flexible stone veneer and Poly Stone cladding, manufactured in Kolkata and shipped worldwide to architects, distributors and project buyers."
     }
   },
   "home": {
@@ -215,9 +298,18 @@
     "metaTitle": "Stone Veneer Manufacturer in India | Stoneart Factory",
     "metaDescription": "Kolkata factory producing 30,000+ sheets a year of flexible slate, quartzite and travertine veneer. OEM and private-label welcome.",
     "sections": {
-      "intro_body": "",
-      "hero_eyebrow": "Our factory",
-      "hero_heading": "Stone Veneer Manufacturer in India."
+      "cta_body": "Project enquiries, distributor applications and OEM / private-label briefs all come to the same team. Tell us what you need to build.",
+      "hero_image": "/images/site/banners/natural-stone.webp",
+      "intro_body": "Stoneart is manufactured by Panelart Decor Pvt Ltd in Kolkata — a single, integrated facility where raw stone enters as block and leaves as flexible veneer sheets ready for architecture. Cutting, backing, finishing and quality grading all happen in one place, under one team.\n\nMost Indian flexible stone veneer manufacturers are concentrated in Rajasthan and Haryana. Being based in Kolkata gives us a geographic advantage: faster despatch to East and North-East India, direct access to the Kolkata and Haldia ports for sea freight, and relationships with quarries across Jharkhand, Odisha and Rajasthan.\n\nThe result is a product line built end-to-end by us — not imported, not re-badged — and a supply chain short enough that project and OEM buyers deal directly with the people who make the sheets.",
+      "cta_eyebrow": "Work With the Factory",
+      "cta_heading": "Specify, distribute or private-label Stoneart",
+      "intro_image": "/images/site/manufacturing/1-material-sourcing.webp",
+      "hero_eyebrow": "Manufacturer",
+      "hero_heading": "Natural stone veneer manufacturer — Kolkata, India",
+      "intro_eyebrow": "The factory",
+      "intro_heading": "East India’s flexible stone veneer manufacturer.",
+      "hero_image_alt": "Natural stone veneer manufacturer — Kolkata, India",
+      "hero_subheading": "East India’s flexible stone veneer factory. In-house cutting, backing, finishing and quality control, for domestic projects and global export."
     }
   },
   "manufacturing": {
@@ -258,9 +350,17 @@
     "metaTitle": "Stone Veneer Price in India | FOB Kolkata | Stoneart",
     "metaDescription": "Transparent per-square-foot pricing for flexible slate, quartzite, poly stone and travertine veneer. Sample pack free for serious buyers.",
     "sections": {
-      "intro_body": "",
+      "cta_body": "Share the brief — stone, area, finish, destination — and we will come back with a quotation that stands up to comparison.",
+      "hero_image": "/images/site/banners/poly-stone.webp",
+      "intro_body": "You will find Indian flexible stone veneer advertised from very low per-square-foot figures on marketplaces — and that number is almost always a wholesale starting point for a specific stone, size and MOQ, not the price you will actually pay once finish, backing and freight are added. Treat any single number you read online as a conversation opener, not a quotation.\n\nAt Stoneart we quote per project because that is the only pricing that holds. A fair quote reads the whole order: which stone, which size, which finish, how many square metres, where it is going and when. The six factors below are how we build it.",
+      "cta_eyebrow": "Get a Tailored Quote",
+      "cta_heading": "Tell us about your project, we will quote the right stone",
       "hero_eyebrow": "Pricing",
-      "hero_heading": "Stone Veneer Price."
+      "hero_heading": "Stone veneer price in India — a buyer’s guide",
+      "intro_eyebrow": "The honest version",
+      "intro_heading": "Flexible stone veneer is a quarry-linked product. Price moves with the order.",
+      "hero_image_alt": "Stone veneer price in India — buyer’s guide",
+      "hero_subheading": "What actually drives the price of flexible stone veneer, how MOQ changes the per-square-foot number, and how to request a quote that reflects your project."
     }
   },
   "privacy": {
@@ -268,27 +368,43 @@
     "title": "Privacy Policy",
     "metaTitle": "Privacy Policy | Stoneart",
     "metaDescription": "How Stoneart handles your data.",
-    "sections": {}
+    "sections": {
+      "body": "This page is a placeholder. Stoneart / Panelart Decor Pvt Ltd’s final privacy policy — covering what information is collected through this site (including the enquiry forms), how it is used and how it is stored — will be published here once approved.\n\nIn the meantime, for any question about data submitted through this site, please <a href=\"/contact\">contact us directly</a>.",
+      "hero_heading": "Privacy Policy"
+    }
   },
   "products-list": {
     "slug": "products-list",
     "title": "Products",
     "metaTitle": "Products | Stoneart",
     "metaDescription": "Browse the complete Stoneart catalogue of natural and poly stone veneer.",
-    "sections": {}
+    "sections": {
+      "hero_eyebrow": "Products",
+      "hero_heading": "Two material worlds",
+      "hero_subheading": "Every Stoneart surface belongs to one of two families — genuine Natural Stone, or engineered Poly Stone."
+    }
   },
   "projects": {
     "slug": "projects",
     "title": "Projects",
     "metaTitle": "Projects | Stoneart",
     "metaDescription": "Featured architectural projects using Stoneart veneer.",
-    "sections": {}
+    "sections": {
+      "hero_image": "/images/site/banners/projects.webp",
+      "hero_eyebrow": "Our Work",
+      "hero_heading": "Projects",
+      "hero_image_alt": "Stoneart projects gallery",
+      "hero_subheading": "A selection of residential, hospitality, commercial, retail and furniture projects."
+    }
   },
   "terms": {
     "slug": "terms",
     "title": "Terms of Use",
     "metaTitle": "Terms of Use | Stoneart",
     "metaDescription": "Terms and conditions for using the Stoneart website.",
-    "sections": {}
+    "sections": {
+      "body": "This page is a placeholder. Stoneart / Panelart Decor Pvt Ltd’s final terms of use for this website will be published here once approved.\n\nFor any question in the meantime, please <a href=\"/contact\">contact us directly</a>.",
+      "hero_heading": "Terms of Use"
+    }
   }
 }

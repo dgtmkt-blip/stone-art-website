@@ -5,10 +5,13 @@ import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { StoneSwatch } from "@/components/StoneSwatch";
 import { CATEGORY_META, allProducts } from "@/lib/data/products";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("products-list");
 
 export const metadata: Metadata = {
-  title: "Natural Stone & Poly Stone Veneer Sheets",
-  description: `Browse ${allProducts.length} flexible stone veneer sheets from Stoneart: real natural stone 1.5–2 mm thin, plus large-format Poly Stone. Panelart Decor, Kolkata.`,
+  title: page.metaTitle || "Natural Stone & Poly Stone Veneer Sheets",
+  description: page.metaDescription || `Browse ${allProducts.length} flexible stone veneer sheets from Stoneart: real natural stone 1.5–2 mm thin, plus large-format Poly Stone. Panelart Decor, Kolkata.`,
   alternates: { canonical: "/products" },
 };
 
@@ -16,9 +19,9 @@ export default function ProductsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Products"
-        title="Two material worlds"
-        description="Every Stoneart surface belongs to one of two families — genuine Natural Stone, or engineered Poly Stone."
+        eyebrow={str(page, "hero_eyebrow", "Products")}
+        title={str(page, "hero_heading", "Two material worlds")}
+        description={str(page, "hero_subheading", "Every Stoneart surface belongs to one of two families \u2014 genuine Natural Stone, or engineered Poly Stone.")}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Products" }]}
         tone="graphite"
       />

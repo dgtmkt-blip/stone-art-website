@@ -7,11 +7,15 @@ import { ProductMedia } from "@/components/ProductMedia";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { faqJsonLd } from "@/lib/structured-data";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("manufacturer");
 
 export const metadata: Metadata = {
-  title: { absolute: "Natural Stone Veneer Manufacturer in India | Stoneart Kolkata" },
+  title: page.metaTitle ? { absolute: page.metaTitle } : { absolute: "Natural Stone Veneer Manufacturer in India | Stoneart Kolkata" },
   description:
-    "Stoneart by Panelart Decor — East India's flexible natural stone veneer manufacturer. In-house cutting, backing, finishing and QC for slate, quartzite, sandstone, marble & Poly Stone sheets.",
+    page.metaDescription ||
+    "Stoneart by Panelart Decor \u2014 East India's flexible natural stone veneer manufacturer. In-house cutting, backing, finishing and QC for slate, quartzite, sandstone, marble & Poly Stone sheets.",
   alternates: { canonical: "/manufacturer" },
 };
 
@@ -76,50 +80,36 @@ export default function ManufacturerPage() {
     <>
       <JsonLd data={faqJsonLd(faqs)} />
       <PageHero
-        eyebrow="Manufacturer"
-        title="Natural stone veneer manufacturer — Kolkata, India"
-        description="East India's flexible stone veneer factory. In-house cutting, backing, finishing and quality control, for domestic projects and global export."
+        eyebrow={str(page, "hero_eyebrow", "Manufacturer")}
+        title={str(page, "hero_heading", "Natural stone veneer manufacturer \u2014 Kolkata, India")}
+        description={str(page, "hero_subheading", "East India's flexible stone veneer factory. In-house cutting, backing, finishing and quality control, for domestic projects and global export.")}
         breadcrumbs={crumbs}
         tone="graphite"
-        image="/images/site/banners/natural-stone.webp"
+        image={str(page, "hero_image", "/images/site/banners/natural-stone.webp")}
       />
 
       <section className="py-20 md:py-28">
         <Container wide className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
           <Reveal>
             <ProductMedia
-              src="/images/site/manufacturing/1-material-sourcing.webp"
+              src={str(page, "intro_image", "/images/site/manufacturing/1-material-sourcing.webp")}
               tone="graphite"
-              alt="Stoneart manufacturing facility in Kolkata — natural stone veneer production"
+              alt="Stoneart manufacturing facility in Kolkata \u2014 natural stone veneer production"
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="aspect-[4/5] rounded-[var(--radius-sm)]"
             />
           </Reveal>
           <Reveal delay={2}>
             <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.24em] text-ember">
-              The factory
+              {str(page, "intro_eyebrow", "The factory")}
             </p>
             <h2 className="text-[clamp(28px,4vw,42px)] font-normal leading-tight text-stone-900">
-              East India&rsquo;s flexible stone veneer manufacturer.
+              {str(page, "intro_heading", "East India\u2019s flexible stone veneer manufacturer.")}
             </h2>
             <div className="mt-6 space-y-4 text-[16px] leading-relaxed text-stone-600">
-              <p>
-                Stoneart is manufactured by Panelart Decor Pvt Ltd in Kolkata — a single, integrated
-                facility where raw stone enters as block and leaves as flexible veneer sheets ready for
-                architecture. Cutting, backing, finishing and quality grading all happen in one place,
-                under one team.
-              </p>
-              <p>
-                Most Indian flexible stone veneer manufacturers are concentrated in Rajasthan and
-                Haryana. Being based in Kolkata gives us a geographic advantage: faster despatch to
-                East and North-East India, direct access to the Kolkata and Haldia ports for sea
-                freight, and relationships with quarries across Jharkhand, Odisha and Rajasthan.
-              </p>
-              <p>
-                The result is a product line built end-to-end by us — not imported, not re-badged —
-                and a supply chain short enough that project and OEM buyers deal directly with the
-                people who make the sheets.
-              </p>
+              {str(page, "intro_body", "Stoneart is manufactured by Panelart Decor Pvt Ltd in Kolkata \u2014 a single, integrated facility where raw stone enters as block and leaves as flexible veneer sheets ready for architecture. Cutting, backing, finishing and quality grading all happen in one place, under one team.\n\nMost Indian flexible stone veneer manufacturers are concentrated in Rajasthan and Haryana. Being based in Kolkata gives us a geographic advantage: faster despatch to East and North-East India, direct access to the Kolkata and Haldia ports for sea freight, and relationships with quarries across Jharkhand, Odisha and Rajasthan.\n\nThe result is a product line built end-to-end by us \u2014 not imported, not re-badged \u2014 and a supply chain short enough that project and OEM buyers deal directly with the people who make the sheets.").split(/\n\s*\n/).map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
             </div>
           </Reveal>
         </Container>
@@ -162,9 +152,9 @@ export default function ManufacturerPage() {
       </section>
 
       <CTASection
-        eyebrow="Work With the Factory"
-        title="Specify, distribute or private-label Stoneart"
-        description="Project enquiries, distributor applications and OEM / private-label briefs all come to the same team. Tell us what you need to build."
+        eyebrow={str(page, "cta_eyebrow", "Work With the Factory")}
+        title={str(page, "cta_heading", "Specify, distribute or private-label Stoneart")}
+        description={str(page, "cta_body", "Project enquiries, distributor applications and OEM / private-label briefs all come to the same team. Tell us what you need to build.")}
         tone="graphite"
         actions={[
           { label: "Start an Enquiry", href: "/contact" },

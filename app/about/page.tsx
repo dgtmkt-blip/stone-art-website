@@ -6,10 +6,14 @@ import { PageHero } from "@/components/PageHero";
 import { ProductMedia } from "@/components/ProductMedia";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("about");
 
 export const metadata: Metadata = {
-  title: "About Stoneart by Panelart Decor",
+  title: page.metaTitle || "About Stoneart by Panelart Decor",
   description:
+    page.metaDescription ||
     "The story and material approach behind Stoneart flexible stone veneer, by Panelart Decor, Kolkata.",
   alternates: { canonical: "/about" },
 };
@@ -18,19 +22,19 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About Us"
-        title="Stone, understood as architecture"
-        description="Stoneart is Panelart Decor's material philosophy in practice — real stone, engineered for the way architects actually build."
+        eyebrow={str(page, "hero_eyebrow", "About Us")}
+        title={str(page, "hero_heading", "Stone, understood as architecture")}
+        description={str(page, "hero_subheading", "Stoneart is Panelart Decor\u2019s material philosophy in practice \u2014 real stone, engineered for the way architects actually build.")}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "About Us" }]}
         tone="slate"
-        image="/images/site/banners/about.webp"
+        image={str(page, "hero_image", "/images/site/banners/about.webp")}
       />
 
       <section className="py-24 md:py-32">
         <Container wide className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
           <Reveal>
             <ProductMedia
-              src="/images/site/about/about-landing.webp"
+              src={str(page, "intro_image", "/images/site/about/about-landing.webp")}
               tone="limestone"
               alt="Stoneart natural stone veneer surface"
               sizes="(min-width: 1024px) 520px, 100vw"
@@ -39,18 +43,13 @@ export default function AboutPage() {
           </Reveal>
           <Reveal delay={2}>
             <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.24em] text-ember">
-              Material Philosophy
+              {str(page, "intro_eyebrow", "Material Philosophy")}
             </p>
             <h2 className="text-[clamp(28px,4vw,42px)] font-normal leading-tight">
-              Material honesty, at architectural scale
+              {str(page, "intro_heading", "Material honesty, at architectural scale")}
             </h2>
             <p className="mt-6 text-[16px] leading-relaxed text-stone-600">
-              Panelart Decor built Stoneart around a simple idea: real stone should be usable
-              wherever a designer needs it, not only where a solid slab can go. By separating a
-              fine layer of genuine slate and quartz and bonding it to a flexible backing,
-              Stoneart keeps the authentic character of stone — its grain, its colour variation,
-              its weight of presence — while opening it up to curved surfaces, furniture and
-              large-format architectural applications.
+              {str(page, "intro_body", "Panelart Decor built Stoneart around a simple idea: real stone should be usable wherever a designer needs it, not only where a solid slab can go. By separating a fine layer of genuine slate and quartz and bonding it to a flexible backing, Stoneart keeps the authentic character of stone \u2014 its grain, its colour variation, its weight of presence \u2014 while opening it up to curved surfaces, furniture and large-format architectural applications.")}
             </p>
           </Reveal>
         </Container>
@@ -59,37 +58,37 @@ export default function AboutPage() {
       <section className="bg-stone-100 py-24 md:py-32">
         <Container wide>
           <SectionHeading
-            eyebrow="Explore Further"
-            title="Understand Stoneart in depth"
+            eyebrow={str(page, "explore_eyebrow", "Explore Further")}
+            title={str(page, "explore_heading", "Understand Stoneart in depth")}
             align="center"
             className="mb-14"
           />
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             <AboutLink
-              href="/about/the-product"
-              title="The Product"
-              description="What Stoneart is and how it's constructed."
+              href={str(page, "explore_card_1_href", "/about/the-product")}
+              title={str(page, "explore_card_1_title", "The Product")}
+              description={str(page, "explore_card_1_description", "What Stoneart is and how it\u2019s constructed.")}
             />
             <AboutLink
-              href="/about/why-stoneart"
-              title="Why Stoneart"
-              description="The architectural case for choosing Stoneart."
+              href={str(page, "explore_card_2_href", "/about/why-stoneart")}
+              title={str(page, "explore_card_2_title", "Why Stoneart")}
+              description={str(page, "explore_card_2_description", "The architectural case for choosing Stoneart.")}
             />
             <AboutLink
-              href="/about/technical-data"
-              title="Technical Data"
-              description="Sheet sizes, specifications and downloads."
+              href={str(page, "explore_card_3_href", "/about/technical-data")}
+              title={str(page, "explore_card_3_title", "Technical Data")}
+              description={str(page, "explore_card_3_description", "Sheet sizes, specifications and downloads.")}
             />
           </div>
         </Container>
       </section>
 
       <CTASection
-        eyebrow="Talk to Us"
-        title="Have a project in mind?"
-        description="Our team can help you choose the right Stoneart surface for your next project."
+        eyebrow={str(page, "cta_eyebrow", "Talk to Us")}
+        title={str(page, "cta_heading", "Have a project in mind?")}
+        description={str(page, "cta_body", "Our team can help you choose the right Stoneart surface for your next project.")}
         tone="clay"
-        actions={[{ label: "Contact Us", href: "/contact" }]}
+        actions={[{ label: str(page, "cta_label", "Contact Us"), href: str(page, "cta_href", "/contact") }]}
       />
     </>
   );

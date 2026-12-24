@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { CountrySelect } from "@/components/CountrySelect";
 import { PhoneCountryPicker } from "@/components/PhoneCountryPicker";
 import { findCountryByName, type Country } from "@/lib/data/countries";
@@ -32,9 +33,14 @@ const DEFAULT_COUNTRY = findCountryByName("India") ?? null;
 type Status = "idle" | "submitting" | "success" | "error";
 
 export function EnquiryForm({ variant, source, product }: EnquiryFormProps) {
+  const isContact = variant === "contact";
+  const router = useRouter();
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
-  const [country, setCountry] = useState<Country | null>(DEFAULT_COUNTRY);
+  // Contact variant starts empty so the visitor must pick a country; product
+  // variant keeps the India default since it has no Country field and the
+  // value is only used for the phone-code pre-fill.
+  const [country, setCountry] = useState<Country | null>(isContact ? null : DEFAULT_COUNTRY);
 
   // The phone's country code is its own independent dropdown. It starts
   // synced to the Country field above, but once someone picks a different
@@ -70,21 +76,27 @@ export function EnquiryForm({ variant, source, product }: EnquiryFormProps) {
     setPhoneCodeCustomized(true);
   }
 
+  const emailValue = values.email.trim();
   const nameError = touched && !values.name.trim() ? "Name is required." : null;
   const messageError = touched && !values.message.trim() ? "Please tell us about your requirement." : null;
   const emailError =
-    (touched || emailTouched) && values.email.trim() && !EMAIL_PATTERN.test(values.email.trim())
+    isContact && touched && !emailValue
+      ? "Email is required."
+      : (touched || emailTouched) && emailValue && !EMAIL_PATTERN.test(emailValue)
       ? "Enter a valid email address."
       : null;
+  const countryError = isContact && touched && !country ? "Please select your country." : null;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
     setEmailTouched(true);
 
-    if (!values.name.trim() || !values.message.trim() || emailError) {
-      return;
-    }
+    // Check values directly — `touched` has not re-rendered yet on the first
+    // click, so we cannot rely on the derived *Error strings above.
+    if (!values.name.trim() || !values.message.trim()) return;
+    if (emailValue && !EMAIL_PATTERN.test(emailValue)) return;
+    if (isContact && (!emailValue || !country)) return;
 
     setStatus("submitting");
     setError(null);
@@ -105,6 +117,12 @@ export function EnquiryForm({ variant, source, product }: EnquiryFormProps) {
           message: values.message.trim(),
           source,
         });
+        // Redirect to /thank-you. Use replace() so the Back button does not
+        // return the visitor to the form that was just submitted. The button
+        // stays disabled until navigation unmounts this component, which
+        // prevents double-submits.
+        router.replace("/thank-you");
+        return;
       } else {
         const fullMessage = buildContextualMessage(
           [product && `Product enquiry: ${product.name} (${product.productCode})`],
@@ -177,13 +195,18 @@ export function EnquiryForm({ variant, source, product }: EnquiryFormProps) {
                 autoComplete="address-level2"
               />
             </Field>
-            <Field label="Country">
-              <CountrySelect id="enquiry-country" value={country} onChange={handleCountryChange} />
+            <Field label="Country *" error={countryError}>
+              <CountrySelect
+                id="enquiry-country"
+                value={country}
+                onChange={handleCountryChange}
+                hasError={!!countryError}
+              />
             </Field>
           </>
         )}
 
-        <Field label="Email" error={emailError}>
+        <Field label={isContact ? "Email *" : "Email"} error={emailError}>
           <input
             type="email"
             value={values.email}

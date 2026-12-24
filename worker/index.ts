@@ -80,13 +80,20 @@ async function handleLead(request: Request, env: Env): Promise<Response> {
   const email = str(body.email);
   if (email && !isEmail(email)) return jsonErr(400, "invalid_email");
 
+  // Leads originating from the contact page must carry an email and a
+  // country — product-page inquiries hit /api/inquiries so are not affected.
+  const country = str(body.country);
+  const isContactLead = source.startsWith("contact");
+  if (isContactLead && !email) return jsonErr(400, "email_required");
+  if (isContactLead && !country) return jsonErr(400, "country_required");
+
   const record = {
     name,
     email,
     phone: str(body.phone),
     company: str(body.company),
     city: str(body.city),
-    country: str(body.country),
+    country,
     subject: str(body.subject),
     message,
     source,

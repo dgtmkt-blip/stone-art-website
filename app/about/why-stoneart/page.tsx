@@ -4,10 +4,14 @@ import { CTASection } from "@/components/CTASection";
 import { PageHero } from "@/components/PageHero";
 import { ProductMedia } from "@/components/ProductMedia";
 import { Reveal } from "@/components/Reveal";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("about-why-stoneart");
 
 export const metadata: Metadata = {
-  title: "Why Choose Stoneart Stone Veneer",
+  title: page.metaTitle || "Why Choose Stoneart Stone Veneer",
   description:
+    page.metaDescription ||
     "Why architects and designers choose Stoneart: real stone character, light and flexible sheets, easy installation and a wide colour range.",
   alternates: { canonical: "/about/why-stoneart" },
 };
@@ -55,16 +59,16 @@ export default function WhyStoneartPage() {
   return (
     <>
       <PageHero
-        eyebrow="About Us"
-        title="Why Stoneart"
-        description="An architectural material built around design freedom — without giving up material honesty."
+        eyebrow={str(page, "hero_eyebrow", "About Us")}
+        title={str(page, "hero_heading", "Why Stoneart")}
+        description={str(page, "hero_subheading", "An architectural material built around design freedom \u2014 without giving up material honesty.")}
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "About Us", href: "/about" },
           { label: "Why Stoneart" },
         ]}
         tone="clay"
-        image="/images/site/banners/about-why-stoneart.webp"
+        image={str(page, "hero_image", "/images/site/banners/about-why-stoneart.webp")}
       />
 
       <section className="py-24 md:py-32">
@@ -86,8 +90,8 @@ export default function WhyStoneartPage() {
       </section>
 
       <CTASection
-        eyebrow="Ready to Specify?"
-        title="See the full collection"
+        eyebrow={str(page, "cta_eyebrow", "Ready to Specify?")}
+        title={str(page, "cta_heading", "See the full collection")}
         tone="slate"
         actions={[
           { label: "Explore Products", href: "/products" },

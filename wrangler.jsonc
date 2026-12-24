@@ -12,6 +12,12 @@
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Run the Worker on EVERY request (including static asset paths) so that
+    // /robots.txt and /sitemap.xml can be served dynamically from the DB,
+    // 301 redirects are honoured, and global SEO scripts (GTM / GA4 / Meta
+    // Pixel + head/body/footer custom code) are injected into every HTML page.
+    // Without this, Cloudflare's assets layer intercepts before the worker.
+    "run_worker_first": true
   }
 }
