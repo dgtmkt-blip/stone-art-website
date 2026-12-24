@@ -5,10 +5,14 @@ import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { StoneSwatch } from "@/components/StoneSwatch";
 import type { StoneTone } from "@/lib/types";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("backing");
 
 export const metadata: Metadata = {
-  title: "Stone Veneer Backing: Polyester & Translucent",
+  title: page.metaTitle || "Stone Veneer Backing: Polyester & Translucent",
   description:
+    page.metaDescription ||
     "Poly, translucent and fleece backing explained: how each Stoneart veneer backing works and where to use it.",
   alternates: { canonical: "/backing" },
 };
@@ -39,12 +43,12 @@ export default function BackingPage() {
   return (
     <>
       <PageHero
-        eyebrow="Technical Data"
-        title="Backing"
-        description="The flexible layer bonded to every Stoneart sheet — what gives genuine stone its bend, and its ability to adhere to almost any surface."
+        eyebrow={str(page, "hero_eyebrow", "Technical Data")}
+        title={str(page, "hero_heading", "Backing")}
+        description={str(page, "hero_subheading", "The flexible layer bonded to every Stoneart sheet \u2014 what gives genuine stone its bend, and its ability to adhere to almost any surface.")}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Backing" }]}
         tone="charcoal"
-        image="/images/site/banners/backing.webp"
+        image={str(page, "hero_image", "/images/site/banners/backing.webp")}
       />
 
       <section className="py-20 md:py-28">

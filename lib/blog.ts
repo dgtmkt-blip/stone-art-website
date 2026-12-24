@@ -20,6 +20,48 @@ export interface BlogPost {
   imageAlt: string;
   readingMinutes: number;
   body: string;
+  /** Q&A pairs extracted from a "Common questions"-style H2 section, used to emit FAQPage schema. */
+  faqs: { question: string; answer: string }[];
+}
+
+const FAQ_HEADINGS = /^(common|frequently asked|questions people ask|common specification|faq)/i;
+
+function extractFaqs(body: string): { question: string; answer: string }[] {
+  const lines = body.split("\n");
+  let inFaq = false;
+  const faqs: { question: string; answer: string }[] = [];
+  let current: { question: string; answer: string[] } | null = null;
+
+  const flush = () => {
+    if (current && current.answer.length) {
+      faqs.push({ question: current.question, answer: current.answer.join(" ").replace(/\s+/g, " ").trim() });
+    }
+    current = null;
+  };
+
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const h2 = line.match(/^##\s+(.+)$/);
+    if (h2) {
+      flush();
+      inFaq = FAQ_HEADINGS.test(h2[1]);
+      continue;
+    }
+    if (!inFaq) continue;
+    const h3 = line.match(/^###\s+(.+)$/);
+    if (h3) {
+      flush();
+      current = { question: h3[1].trim(), answer: [] };
+      continue;
+    }
+    if (current && line.trim()) current.answer.push(line.trim());
+  }
+  flush();
+  // Strip markdown link syntax from answer text — Google wants plain text for FAQPage answers.
+  return faqs.map((f) => ({
+    question: f.question,
+    answer: f.answer.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1"),
+  }));
 }
 
 const DIR = path.join(process.cwd(), "content", "blog");
@@ -50,6 +92,7 @@ function parsePost(file: string): BlogPost {
     imageAlt: meta.imageAlt,
     readingMinutes: Math.max(1, Math.ceil(body.split(/\s+/).length / 200)),
     body,
+    faqs: extractFaqs(body),
   };
 }
 
@@ -57,7 +100,7 @@ export function getAllPosts(): BlogPost[] {
   if (!fs.existsSync(DIR)) return [];
   return fs
     .readdirSync(DIR)
-    .filter((f) => f.endsWith(".md"))
+    .filter((f) => f.endsWith(".md") && !f.startsWith("_"))
     .map(parsePost)
     .sort((a, b) => b.date.localeCompare(a.date));
 }

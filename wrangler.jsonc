@@ -3,10 +3,15 @@
   // Must match the Worker/project name Cloudflare shows in the dashboard
   // ("stone-art-website") — if you rename it there, update this to match.
   "name": "stone-art-website",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-09-23",
-  // Pure static site — no server-side Worker code, just serve the files
-  // Next.js's static export produces in out/.
+  // Neon's serverless driver imports a few Node built-ins (crypto, buffer, events).
+  "compatibility_flags": ["nodejs_compat"],
+  // Static site from the Next export. Worker intercepts /api/* first and
+  // forwards everything else via the ASSETS binding.
   "assets": {
-    "directory": "./out"
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
   }
 }

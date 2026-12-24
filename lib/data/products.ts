@@ -38,16 +38,16 @@ export const CATEGORY_META: Record<
 > = {
   "natural-stone": {
     label: "Natural Stone",
-    seoTitle: "Flexible Natural Stone Veneer Sheets",
+    seoTitle: "Natural Stone Veneer Sheets — Slate, Quartzite, Sandstone, Marble",
     description:
-      "Flexible natural stone veneer in slate, quartzite, sandstone and marble: real stone 1.5–2 mm thin, in 610 × 1220 and 1220 × 2440 mm sheets.",
+      "Genuine natural stone veneer in slate, quartzite, sandstone and marble — 1.5 – 2 mm thin and flexible, in 610 × 1220 and 1220 × 2440 mm sheets. Manufactured in Kolkata, shipped worldwide.",
     tone: "slate",
   },
   "poly-stone": {
     label: "Poly Stone",
-    seoTitle: "Flexible Poly Stone Wall Cladding Sheets",
+    seoTitle: "Poly Stone Wall Cladding Sheets — Large-Format, 3–4 mm",
     description:
-      "Flexible Poly Stone sheets with natural stone textures, 3–4 mm thick, in large 1220 × 2440 mm formats for wall cladding and furniture.",
+      "Large-format Poly Stone cladding sheets with natural stone textures, 3 – 4 mm thick, 1220 × 2440 mm — engineered for wall cladding, facades and furniture. Exported from India.",
     tone: "graphite",
   },
 };

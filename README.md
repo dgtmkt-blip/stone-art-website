@@ -6,10 +6,12 @@ This branch (`redesign-v2`) is a ground-up redesign. It does not touch `main`, w
 
 ## Stack
 
-- **Next.js 16** (App Router, Turbopack)
+- **Next.js 16** (App Router, Turbopack) — static export
 - **TypeScript**
 - **Tailwind CSS v4** (design tokens in `app/globals.css` via `@theme`)
-- **Supabase** — `leads` table for the Contact page, `inquiries` table (same one v1 used) for product enquiries
+- **Cloudflare Workers** — the same Worker serves the static site and three POST routes (`/api/leads`, `/api/inquiries`, `/api/download-requests`) from `worker/index.ts`
+- **Neon** (Postgres) — `leads`, `inquiries`, `download_requests` tables. Writes only through the Worker, never from the browser.
+- **Resend** — admin + prospect notification emails, fired by the Worker right after each insert
 
 ## Getting started
 
@@ -18,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local` and fill in the Supabase project URL/anon key (see the team for the real values — they're the same ones used by v1).
+Form submissions only work in the deployed Worker — `next dev` doesn't run `worker/index.ts`, so the three `/api/*` routes 404 in local dev. Everything else renders normally.
 
 ```bash
 npm run build   # production build
@@ -51,4 +53,13 @@ Product photography is real (see above). The homepage images and the ten wide pa
 
 ## Deployment
 
-Deployed as a **static export** (`output: "export"` in `next.config.ts` — the site has no server-only features, so plain static hosting is enough). Connected to Cloudflare via **Workers Builds** (`wrangler.jsonc`, assets-only Worker serving `out/`), with `redesign-v2` set as the build branch. Build command `npm run build`, deploy command `npx wrangler deploy`. The two `NEXT_PUBLIC_SUPABASE_*` values must be set as build variables in the Cloudflare project settings — Next.js bakes them into the static output at build time.
+Deployed to **Cloudflare Workers**. `next build` produces the static export in `out/`, then `npx wrangler deploy` uploads that plus `worker/index.ts`. The Worker routes `/api/*` to its own handlers (which talk to Neon + Resend) and falls through to the static assets binding for everything else. See `wrangler.jsonc`.
+
+Two secrets must be set on the Worker (both already configured):
+
+```bash
+printf '%s' '<Neon pooled connection string>' | npx wrangler secret put DATABASE_URL
+printf '%s' '<Resend API key>'               | npx wrangler secret put RESEND_API_KEY
+```
+
+The Neon project is `small-bar-46256741` (region AWS ap-southeast-1 Singapore), database `stoneart`. Resend sends from the verified `panelart.in` domain.

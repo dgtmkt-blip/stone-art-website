@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/Container";
 import { CTASection } from "@/components/CTASection";
+import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
 import { PostCard } from "@/components/PostCard";
 import { getAllPosts } from "@/lib/blog";
+import { blogJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Stone Veneer Guides and Ideas",
@@ -17,6 +19,7 @@ export default function BlogPage() {
 
   return (
     <>
+      {posts.length > 0 && <JsonLd data={blogJsonLd(posts)} />}
       <PageHero
         eyebrow="Blog"
         title="Stone veneer guides and ideas"

@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# wrangler local state
+.wrangler/
+admin-worker/.wrangler/
+
+# pull-script backups (regenerated on every prebuild)
+lib/data/*.prev

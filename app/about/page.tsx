@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Container } from "@/components/Container";
 import { CTASection } from "@/components/CTASection";
 import { PageHero } from "@/components/PageHero";
+import { ProductMedia } from "@/components/ProductMedia";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
-import { StoneSwatch } from "@/components/StoneSwatch";
 
 export const metadata: Metadata = {
   title: "About Stoneart by Panelart Decor",
@@ -29,7 +29,13 @@ export default function AboutPage() {
       <section className="py-24 md:py-32">
         <Container wide className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
           <Reveal>
-            <StoneSwatch tone="limestone" alt="Natural stone veneer detail" className="aspect-[4/5] rounded-[var(--radius-sm)]" />
+            <ProductMedia
+              src="/images/site/about/about-landing.webp"
+              tone="limestone"
+              alt="Stoneart natural stone veneer surface"
+              sizes="(min-width: 1024px) 520px, 100vw"
+              className="aspect-[4/5] rounded-[var(--radius-sm)]"
+            />
           </Reveal>
           <Reveal delay={2}>
             <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.24em] text-ember">

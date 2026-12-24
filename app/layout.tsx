@@ -33,14 +33,27 @@ const inter = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://panelart.in"),
   title: {
-    default: "Stoneart — Natural Stone, Reimagined | Panelart Decor",
+    default: "Natural Stone Veneer Manufacturer & Exporter | Stoneart India",
     template: "%s | Stoneart",
   },
   description:
-    "Real natural stone veneer and Poly Stone sheets, thin and flexible, for walls, furniture and curved surfaces. Stoneart by Panelart Decor, Kolkata.",
+    "Flexible natural stone veneer & Poly Stone cladding — East India's manufacturer & exporter from Kolkata. Slate, quartzite, sandstone & marble sheets, shipped worldwide.",
+  keywords: [
+    "stone veneer exporter from India",
+    "natural stone exporter India",
+    "flexible stone veneer manufacturer",
+    "natural stone veneer India",
+    "poly stone wall cladding",
+    "stone veneer sheets Kolkata",
+    "thin stone veneer India",
+    "natural stone decor",
+  ],
+  applicationName: "Stoneart",
+  authors: [{ name: "Panelart Decor Pvt Ltd" }],
   openGraph: {
-    title: "Stoneart — Flexible Stone Veneer by Panelart Decor",
-    description: "Real natural stone veneer and Poly Stone sheets for walls, furniture and curved surfaces.",
+    title: "Natural Stone Veneer Manufacturer & Exporter from India | Stoneart",
+    description:
+      "Flexible natural stone veneer & Poly Stone cladding sheets — manufactured in Kolkata, shipped worldwide to architects, specifiers and distributors.",
     siteName: "Stoneart",
     type: "website",
     locale: "en_IN",
@@ -49,16 +62,22 @@ export const metadata: Metadata = {
         url: "/images/site/home/hero.webp",
         width: 2400,
         height: 1600,
-        alt: "Living room with a warm stone veneer feature wall",
+        alt: "Natural stone veneer feature wall by Stoneart — flexible stone cladding from India",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Stoneart — Flexible Stone Veneer by Panelart Decor",
-    description: "Real natural stone veneer and Poly Stone sheets for walls, furniture and curved surfaces.",
+    title: "Natural Stone Veneer Manufacturer & Exporter from India | Stoneart",
+    description:
+      "Flexible natural stone veneer & Poly Stone cladding — manufactured in Kolkata, shipped worldwide.",
     images: ["/images/site/home/hero.webp"],
   },
+};
+
+export const viewport = {
+  themeColor: "#191510",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

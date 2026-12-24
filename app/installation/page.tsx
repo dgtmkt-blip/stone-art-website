@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/Container";
 import { CTASection } from "@/components/CTASection";
+import { JsonLd } from "@/components/JsonLd";
 import { MaterialDisclaimer } from "@/components/MaterialDisclaimer";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
+import { howToJsonLd } from "@/lib/structured-data";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("installation");
 
 export const metadata: Metadata = {
-  title: "How to Install Flexible Stone Veneer",
+  title: page.metaTitle || "How to Install Flexible Stone Veneer",
   description:
+    page.metaDescription ||
     "A general guide to installing Stoneart flexible stone veneer on walls, furniture and curved surfaces.",
   alternates: { canonical: "/installation" },
 };
@@ -25,13 +31,22 @@ const steps = [
 export default function InstallationPage() {
   return (
     <>
+      <JsonLd
+        data={howToJsonLd({
+          name: "How to install Stoneart flexible stone veneer",
+          description:
+            "A general step-by-step overview for installing Stoneart flexible stone veneer sheets on walls, furniture and curved surfaces.",
+          url: "https://panelart.in/installation",
+          steps: steps.map((s) => ({ name: s.title, text: s.description })),
+        })}
+      />
       <PageHero
-        eyebrow="Installation"
-        title="A general installation overview"
-        description="Guidance for architects, contractors and installers working with Stoneart surfaces."
+        eyebrow={str(page, "hero_eyebrow", "Installation")}
+        title={str(page, "hero_heading", "A general installation overview")}
+        description={str(page, "hero_subheading", "Guidance for architects, contractors and installers working with Stoneart surfaces.")}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Installation" }]}
         tone="graphite"
-        image="/images/site/banners/installation.webp"
+        image={str(page, "hero_image", "/images/site/banners/installation.webp")}
       />
 
       <section className="py-6">

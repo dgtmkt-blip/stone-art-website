@@ -3,9 +3,9 @@ import { Container } from "@/components/Container";
 import { CTASection } from "@/components/CTASection";
 import { MaterialDisclaimer } from "@/components/MaterialDisclaimer";
 import { PageHero } from "@/components/PageHero";
+import { ProductMedia } from "@/components/ProductMedia";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
-import { StoneSwatch } from "@/components/StoneSwatch";
 
 export const metadata: Metadata = {
   title: "The Product: Thin, Flexible Stone Veneer",
@@ -58,7 +58,13 @@ export default function TheProductPage() {
             </p>
           </Reveal>
           <Reveal delay={2} className="order-1 lg:order-2">
-            <StoneSwatch tone="slate" alt="Natural stone veneer sheet detail" className="aspect-[4/5] rounded-[var(--radius-sm)]" />
+            <ProductMedia
+              src="/images/site/about/the-product-sheet-detail.webp"
+              tone="slate"
+              alt="Natural stone veneer sheet detail"
+              sizes="(min-width: 1024px) 520px, 100vw"
+              className="aspect-[4/5] rounded-[var(--radius-sm)]"
+            />
           </Reveal>
         </Container>
       </section>
@@ -93,7 +99,13 @@ export default function TheProductPage() {
       <section className="py-24 md:py-32">
         <Container wide className="grid grid-cols-1 gap-14 lg:grid-cols-2">
           <Reveal>
-            <StoneSwatch tone="copper" alt="Natural stone veneer showing surface character" className="aspect-[4/3] rounded-[var(--radius-sm)]" />
+            <ProductMedia
+              src="/images/site/about/the-product-surface-character.webp"
+              tone="copper"
+              alt="Natural stone veneer showing surface character"
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="aspect-[4/3] rounded-[var(--radius-sm)]"
+            />
             <h3 className="mt-6 font-display text-[22px] text-stone-900">Surface Character</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-stone-600">
               Because each sheet is genuine stone, colour and grain vary naturally from sheet to
@@ -101,7 +113,13 @@ export default function TheProductPage() {
             </p>
           </Reveal>
           <Reveal delay={2}>
-            <StoneSwatch tone="clay" alt="Natural stone veneer applied to a curved surface" className="aspect-[4/3] rounded-[var(--radius-sm)]" />
+            <ProductMedia
+              src="/images/site/about/the-product-flexibility.webp"
+              tone="clay"
+              alt="Natural stone veneer applied to a curved surface"
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="aspect-[4/3] rounded-[var(--radius-sm)]"
+            />
             <h3 className="mt-6 font-display text-[22px] text-stone-900">Flexibility</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-stone-600">
               The flexible backing allows sheets to bend around columns, curved furniture edges

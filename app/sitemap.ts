@@ -11,6 +11,9 @@ const staticRoutes = [
   "/products",
   "/products/natural-stone",
   "/products/poly-stone",
+  "/exporter",
+  "/manufacturer",
+  "/price",
   "/about",
   "/about/the-product",
   "/about/why-stoneart",
@@ -19,6 +22,8 @@ const staticRoutes = [
   "/backing",
   "/packing",
   "/installation",
+  "/certification",
+  "/catalogue",
   "/blog",
   "/contact",
 ];

@@ -8,7 +8,7 @@ import { Markdown } from "@/components/Markdown";
 import { PostCard } from "@/components/PostCard";
 import { ProductMedia } from "@/components/ProductMedia";
 import { formatPostDate, getAllPosts, getPostBySlug } from "@/lib/blog";
-import { articleJsonLd, breadcrumbJsonLd } from "@/lib/structured-data";
+import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/structured-data";
 
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
@@ -51,6 +51,7 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
     <>
       <JsonLd data={articleJsonLd(post)} />
       <JsonLd data={breadcrumbJsonLd(breadcrumbItems)} />
+      {post.faqs.length > 0 && <JsonLd data={faqJsonLd(post.faqs)} />}
 
       <section className="bg-stone-900 pb-6 pt-32 md:pt-36">
         <Container wide>

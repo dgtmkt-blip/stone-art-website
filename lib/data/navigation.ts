@@ -61,22 +61,52 @@ export const mainNav: NavItem[] = [
         href: "/installation",
         description: "A general guide to installing Stoneart veneer.",
       },
+      {
+        label: "Certification",
+        href: "/certification",
+        description: "CE marking, fire safety, material and VOC emission reports.",
+      },
     ],
   },
   { label: "Projects", href: "/projects" },
   { label: "Blog", href: "/blog" },
+  {
+    label: "Download",
+    href: "/catalogue",
+    children: [
+      {
+        label: "Catalogue",
+        href: "/catalogue",
+        description: "The complete Stoneart natural stone veneer product catalogue.",
+      },
+      {
+        label: "Certification",
+        href: "/certification",
+        description: "CE marking, fire safety, material and VOC emission reports.",
+      },
+    ],
+  },
   { label: "Contact", href: "/contact" },
 ];
 
 export const footerNav = {
   products: [
-    { label: "Natural Stone", href: "/products/natural-stone" },
-    { label: "Poly Stone", href: "/products/poly-stone" },
+    { label: "Natural Stone Veneer", href: "/products/natural-stone" },
+    { label: "Poly Stone Cladding", href: "/products/poly-stone" },
+    { label: "Catalogue", href: "/catalogue" },
+    { label: "Pricing", href: "/price" },
+  ],
+  trade: [
+    { label: "Stone Veneer Exporter", href: "/exporter" },
+    { label: "Manufacturer — Kolkata", href: "/manufacturer" },
+    { label: "Request a Quote", href: "/contact" },
+    { label: "Technical Data", href: "/about/technical-data" },
   ],
   about: [
+    { label: "About Stoneart", href: "/about" },
     { label: "The Product", href: "/about/the-product" },
     { label: "Why Stoneart", href: "/about/why-stoneart" },
-    { label: "Technical Data", href: "/about/technical-data" },
+    { label: "Certification", href: "/certification" },
   ],
   resources: [
     { label: "Manufacturing", href: "/manufacturing" },

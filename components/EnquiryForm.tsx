@@ -4,12 +4,12 @@ import { useState, type FormEvent } from "react";
 import { CountrySelect } from "@/components/CountrySelect";
 import { PhoneCountryPicker } from "@/components/PhoneCountryPicker";
 import { findCountryByName, type Country } from "@/lib/data/countries";
-import { buildContextualMessage, submitEnquiry, submitLead, SupabaseNotConfiguredError } from "@/lib/supabase";
+import { buildContextualMessage, submitEnquiry, submitLead } from "@/lib/api";
 
 /**
  * Shared enquiry form used by /contact and product detail pages. Submits to
- * real Supabase tables — this is a live backend, not a mock handler, so the
- * success state reflects an actual received submission.
+ * the site's own /api/* routes (served by the Cloudflare Worker), which write
+ * to Neon and fire admin + prospect notification emails via Resend.
  *
  * - Contact page (`variant="contact"`) writes to the dedicated `leads`
  *   table, which has real columns for city/country/subject.
@@ -121,13 +121,9 @@ export function EnquiryForm({ variant, source, product }: EnquiryFormProps) {
         });
       }
       setStatus("success");
-    } catch (err) {
+    } catch {
       setStatus("error");
-      if (err instanceof SupabaseNotConfiguredError) {
-        setError("This form is not yet connected to a backend in this environment.");
-      } else {
-        setError("Something went wrong. Please try again, or contact us directly by phone.");
-      }
+      setError("Something went wrong. Please try again, or contact us directly by phone.");
     }
   }
 

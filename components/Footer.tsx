@@ -8,17 +8,18 @@ export function Footer() {
   return (
     <footer className="bg-stone-900 pb-8 pt-20 text-stone-300">
       <Container wide>
-        <div className="grid grid-cols-1 gap-12 border-b border-stone-700 pb-16 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-12 border-b border-stone-700 pb-16 sm:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
             <Link href="/" className="inline-block">
               <Logo variant="white-tagline" className="h-11" />
             </Link>
             <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-stone-400">
-              {siteSettings.tagline} A brand of {siteSettings.company}.
+              {siteSettings.tagline} A brand of {siteSettings.company} — East India&rsquo;s flexible stone veneer manufacturer &amp; exporter.
             </p>
           </div>
 
           <FooterColumn title="Products" items={footerNav.products} />
+          <FooterColumn title="Trade &amp; Export" items={footerNav.trade} />
           <FooterColumn title="About" items={footerNav.about} />
           <FooterColumn title="Resources" items={footerNav.resources} />
         </div>

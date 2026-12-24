@@ -2,47 +2,57 @@ import type { Metadata } from "next";
 import { Container } from "@/components/Container";
 import { CTASection } from "@/components/CTASection";
 import { PageHero } from "@/components/PageHero";
+import { ProductMedia } from "@/components/ProductMedia";
 import { Reveal } from "@/components/Reveal";
-import { StoneSwatch } from "@/components/StoneSwatch";
 import type { StoneTone } from "@/lib/types";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("manufacturing");
 
 export const metadata: Metadata = {
-  title: "How Stone Veneer Sheets Are Made",
+  title: page.metaTitle || "How Stone Veneer Sheets Are Made",
   description:
+    page.metaDescription ||
     "How Stoneart turns real stone into thin, flexible veneer sheets, from raw stone through backing and finishing.",
   alternates: { canonical: "/manufacturing" },
 };
 
-const stages: { title: string; description: string; tone: StoneTone }[] = [
+const stages: { title: string; description: string; tone: StoneTone; image: string }[] = [
   {
     title: "Material Sourcing",
     description: "Natural Stone begins with selected slate and quartz; Poly Stone begins with engineered mineral compounds.",
     tone: "slate",
+    image: "/images/site/manufacturing/1-material-sourcing.webp",
   },
   {
     title: "Surface Preparation",
     description: "Raw material is prepared and evaluated for colour, grain and structural consistency.",
     tone: "sand",
+    image: "/images/site/manufacturing/2-surface-preparation.webp",
   },
   {
     title: "Backing & Processing",
     description: "A flexible backing is bonded to the stone face, giving the sheet its bend and workability.",
     tone: "graphite",
+    image: "/images/site/manufacturing/3-backing-processing.webp",
   },
   {
     title: "Quality Inspection",
     description: "Sheets are checked for consistency before moving to finishing.",
     tone: "silver",
+    image: "/images/site/manufacturing/4-quality-inspection.webp",
   },
   {
     title: "Finishing",
     description: "Sheets are trimmed and finished to standard format ahead of packing.",
     tone: "clay",
+    image: "/images/site/manufacturing/5-finishing.webp",
   },
   {
     title: "Packing Preparation",
     description: "Finished sheets are prepared for protective packing — see the Packing page for detail.",
     tone: "charcoal",
+    image: "/images/site/manufacturing/6-packing-preparation.webp",
   },
 ];
 
@@ -50,12 +60,12 @@ export default function ManufacturingPage() {
   return (
     <>
       <PageHero
-        eyebrow="Manufacturing"
-        title="From Stone to Surface"
-        description="An overview of how Stoneart sheets are made — from raw material to a finished architectural product."
+        eyebrow={str(page, "hero_eyebrow", "Manufacturing")}
+        title={str(page, "hero_heading", "From Stone to Surface")}
+        description={str(page, "hero_subheading", "An overview of how Stoneart sheets are made \u2014 from raw material to a finished architectural product.")}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Manufacturing" }]}
         tone="graphite"
-        image="/images/site/banners/manufacturing.webp"
+        image={str(page, "hero_image", "/images/site/banners/manufacturing.webp")}
       />
 
       <section className="py-6 md:py-10">
@@ -73,9 +83,13 @@ export default function ManufacturingPage() {
           <div className="grid grid-cols-1 gap-14 md:grid-cols-2">
             {stages.map((stage, i) => (
               <Reveal key={stage.title} delay={((i % 4) + 1) as 1 | 2 | 3 | 4} className="flex gap-6">
-                <div className="w-32 shrink-0 overflow-hidden rounded-[var(--radius-sm)] sm:w-40">
-                  <StoneSwatch tone={stage.tone} alt="" className="aspect-square" />
-                </div>
+                <ProductMedia
+                  src={stage.image}
+                  tone={stage.tone}
+                  alt={`${stage.title} — Stoneart manufacturing`}
+                  sizes="(min-width: 640px) 160px, 128px"
+                  className="aspect-square w-32 shrink-0 overflow-hidden rounded-[var(--radius-sm)] sm:w-40"
+                />
                 <div>
                   <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-ember">
                     Stage {String(i + 1).padStart(2, "0")}

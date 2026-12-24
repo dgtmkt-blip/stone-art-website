@@ -3,31 +3,44 @@ import { Container } from "@/components/Container";
 import { CTASection } from "@/components/CTASection";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
-import { StoneSwatch } from "@/components/StoneSwatch";
+import { getPage, str } from "@/lib/data/pages";
+
+const page = getPage("packing");
 
 export const metadata: Metadata = {
-  title: "Stone Veneer Packing & Transport",
+  title: page.metaTitle || "Stone Veneer Packing & Transport",
   description:
-    "How Stoneart stone veneer sheets are packed, protected and prepared for safe transport to site.",
+    page.metaDescription ||
+    "Smart packaging for global delivery — Stoneart sheet sizes, crating, weight and shipping specifications for safe worldwide transport.",
   alternates: { canonical: "/packing" },
 };
 
-const principles = [
+const specs = [
   {
-    title: "Packing Philosophy",
-    description: "Sheets are packed with the goal of arriving in the same condition they left the facility — protecting both the stone face and the flexible backing.",
+    title: "Sheet Sizes",
+    icon: SheetIcon,
+    rows: ["610 × 1220 mm (2×4 ft)", "1220 × 2440 mm (4×8 ft)"],
   },
   {
-    title: "Sheet Protection",
-    description: "Individual sheets are separated and cushioned to prevent surface contact damage during transit.",
+    title: "Crating",
+    icon: CrateIcon,
+    rows: [
+      "610 × 1200 mm — 20–25 sheets per carton, heavy-duty PP covering then on pallets.",
+      "1200 × 2400 mm — 150 sheets per wooden box.",
+    ],
   },
   {
-    title: "Packaging Process",
-    description: "Sheets are bundled and reinforced for palletised handling, matched to shipment scale.",
+    title: "Weight",
+    icon: WeightIcon,
+    rows: [
+      "610 × 1220 mm (≈1.2 kg each) — 20–25 sheets per carton. Carton weight approx 400–525 kg.",
+      "1220 × 2400 mm (≈9.6 kg each) — box weight approx 1,100–1,250 kg.",
+    ],
   },
   {
-    title: "Handling Guidance",
-    description: "Sheets should be stored flat, kept dry, and handled by two people for larger formats.",
+    title: "Shipping",
+    icon: ShippingIcon,
+    rows: ["Designed for safe export worldwide."],
   },
 ];
 
@@ -35,36 +48,89 @@ export default function PackingPage() {
   return (
     <>
       <PageHero
-        eyebrow="Packing"
-        title="Protected from facility to site"
-        description="An overview of how Stoneart sheets are packed, protected and prepared for transport."
+        eyebrow={str(page, "hero_eyebrow", "Packing")}
+        title={str(page, "hero_heading", "Smart packaging for global delivery")}
+        description={str(page, "hero_subheading", "Sheets packed to arrive in the same condition they left the facility \u2014 engineered for safe transport, anywhere in the world.")}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Packing" }]}
         tone="sand"
-        image="/images/site/banners/packing.webp"
+        image={str(page, "hero_image", "/images/site/banners/packing.webp")}
       />
 
-      <section className="py-20 md:py-28">
-        <Container wide className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
-          <Reveal>
-            <StoneSwatch tone="sand" alt="Packed stone veneer sheets" className="aspect-[4/5] rounded-[var(--radius-sm)]" />
-          </Reveal>
-          <Reveal delay={2} className="space-y-10">
-            {principles.map((p) => (
-              <div key={p.title}>
-                <h3 className="font-display text-[20px] text-stone-900">{p.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-stone-600">{p.description}</p>
-              </div>
-            ))}
-          </Reveal>
+      {/* Two packing photographs */}
+      <section className="py-16 md:py-20">
+        <Container wide>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <Reveal>
+              <img
+                src="/images/site/packing/pallets.webp"
+                alt="Stoneart sheets strapped into pallets, ready for export"
+                loading="lazy"
+                decoding="async"
+                width={1400}
+                height={886}
+                className="aspect-[4/3] w-full rounded-[var(--radius-sm)] bg-stone-200 object-cover"
+              />
+            </Reveal>
+            <Reveal delay={2}>
+              <img
+                src="/images/site/packing/wrapped-stacks.webp"
+                alt="Stoneart sheets individually wrapped and stacked in cartons"
+                loading="lazy"
+                decoding="async"
+                width={1400}
+                height={1400}
+                className="aspect-[4/3] w-full rounded-[var(--radius-sm)] bg-stone-200 object-cover"
+              />
+            </Reveal>
+          </div>
         </Container>
       </section>
 
-      <section className="bg-stone-100 py-16">
-        <Container wide className="max-w-2xl">
-          <p className="text-[13px] leading-relaxed text-stone-500">
-            Exact packing specifications (bundle sizes, pallet counts, weight limits) will be
-            confirmed with Panelart Decor and published here — figures are intentionally omitted
-            rather than estimated.
+      {/* Spec timeline */}
+      <section className="py-16 md:py-24">
+        <Container wide className="max-w-3xl">
+          <ol className="relative space-y-12">
+            <span
+              aria-hidden
+              className="absolute left-[11px] top-2 bottom-2 w-px bg-stone-300"
+            />
+            {specs.map((spec, i) => (
+              <Reveal
+                key={spec.title}
+                as="li"
+                delay={((i % 4) + 1) as 1 | 2 | 3 | 4}
+                className="relative flex items-start gap-6 pl-8"
+              >
+                <span
+                  aria-hidden
+                  className="absolute left-0 top-5 h-5 w-5 rounded-full border-2 border-ember bg-stone-50"
+                >
+                  <span className="absolute inset-1 rounded-full bg-ember" />
+                </span>
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center border border-stone-200 bg-stone-50 text-stone-700 shadow-[0_1px_3px_rgba(25,21,16,0.06)] sm:h-20 sm:w-20">
+                  <spec.icon className="h-10 w-10 sm:h-12 sm:w-12" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-display text-[20px] text-ember">{spec.title}</h3>
+                  <div className="mt-2 space-y-1.5">
+                    {spec.rows.map((row) => (
+                      <p key={row} className="text-[15px] leading-relaxed text-stone-700">
+                        {row}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {/* Closing tagline */}
+      <section className="pb-16">
+        <Container wide className="max-w-3xl text-center">
+          <p className="font-display text-[clamp(22px,3vw,30px)] italic leading-snug text-ember">
+            Engineered for safe transport, anywhere in the world.
           </p>
         </Container>
       </section>
@@ -76,5 +142,50 @@ export default function PackingPage() {
         actions={[{ label: "Installation Guidance", href: "/installation" }]}
       />
     </>
+  );
+}
+
+/* ---------- Inline SVG icons (match the catalogue's simple pictograms) ---------- */
+
+type IconProps = { className?: string };
+
+function SheetIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={1.6} className={className} aria-hidden>
+      <path d="M24 10 L40 20 L24 30 L8 20 Z" strokeLinejoin="round" />
+      <path d="M24 10 V3 M40 20 H46 M24 30 V37 M8 20 H2" strokeLinecap="round" />
+      <path d="M22 1 L24 3 L26 1 M44 18 L46 20 L44 22 M22 39 L24 37 L26 39 M4 18 L2 20 L4 22" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function CrateIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={1.6} className={className} aria-hidden>
+      <path d="M8 18 L24 10 L40 18 V36 L24 44 L8 36 Z" strokeLinejoin="round" />
+      <path d="M8 18 L24 26 L40 18 M24 26 V44" />
+      <circle cx="17" cy="14" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="31" cy="14" r="1.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function WeightIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={1.6} className={className} aria-hidden>
+      <path d="M19 11 a5 4 0 0 1 10 0" strokeLinecap="round" />
+      <path d="M10 14 h28 l-3 30 h-22 Z" strokeLinejoin="round" />
+      <text x="24" y="34" textAnchor="middle" fontSize="12" fontFamily="Arial, sans-serif" fontWeight="700" fill="currentColor" stroke="none">kg</text>
+    </svg>
+  );
+}
+
+function ShippingIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={1.6} className={className} aria-hidden>
+      <circle cx="24" cy="24" r="18" />
+      <ellipse cx="24" cy="24" rx="8" ry="18" />
+      <path d="M6 24 H42 M24 6 Q18 15 18 24 Q18 33 24 42 M24 6 Q30 15 30 24 Q30 33 24 42" />
+    </svg>
   );
 }

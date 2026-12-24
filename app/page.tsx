@@ -13,38 +13,21 @@ import { StoneSwatch } from "@/components/StoneSwatch";
 import { getFeaturedProducts } from "@/lib/data/products";
 import { projects } from "@/lib/data/projects";
 import { siteSettings } from "@/lib/data/site-settings";
+import { getPage, str, arr } from "@/lib/data/pages";
+
+const page = getPage("home");
 
 export const metadata: Metadata = {
-  title: { absolute: "Flexible Stone Veneer Sheets | Stoneart by Panelart Decor" },
+  title: {
+    absolute:
+      page.metaTitle ||
+      "Natural Stone Veneer Manufacturer & Exporter from India | Stoneart",
+  },
+  description:
+    page.metaDescription ||
+    "East India's flexible natural stone veneer manufacturer & exporter — Kolkata. Slate, quartzite, sandstone, marble & Poly Stone cladding sheets, shipped worldwide.",
   alternates: { canonical: "/" },
 };
-
-const whyStoneartFeatures = [
-  {
-    title: "Natural Character",
-    description: "Every sheet carries the grain and tonal variation only genuine stone produces.",
-  },
-  {
-    title: "Lightweight Construction",
-    description: "A fraction of the weight of solid stone, without losing material presence.",
-  },
-  {
-    title: "Flexible Application",
-    description: "Thin, bendable sheets open up curved and detailed surfaces solid slab cannot reach.",
-  },
-  {
-    title: "Architectural Versatility",
-    description: "From feature walls to furniture, one material family across many contexts.",
-  },
-  {
-    title: "Easy Handling",
-    description: "Simplified transport and installation compared to conventional stone slab.",
-  },
-  {
-    title: "Distinctive Surfaces",
-    description: "No two sheets read identically — a material signature that resists uniformity.",
-  },
-];
 
 const applicationStories: {
   title: string;
@@ -63,32 +46,40 @@ export default function HomePage() {
   const featured = getFeaturedProducts(6);
   const featuredProjects = projects.slice(0, 4);
 
+  const whyFeatures = arr<{ title: string; description: string }>(page, "why_features");
+
   return (
     <>
       {/* 01 — HERO */}
       <section className="relative flex min-h-[100svh] items-end overflow-hidden bg-stone-900 text-stone-50">
         <ResponsiveBanner
-          src="/images/site/home/hero.webp"
-          alt="Living room with a warm stone veneer feature wall"
+          src={str(page, "hero_image", "/images/site/home/hero.webp")}
+          alt={str(page, "hero_image_alt", "Living room with a warm stone veneer feature wall")}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-stone-950/80 via-stone-950/35 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-transparent to-stone-950/35" />
         <Container wide className="relative pb-24 pt-48 md:pb-32">
           <Reveal>
             <p className="mb-5 text-[12px] font-semibold uppercase tracking-[0.28em] text-ember-light">
-              Panelart Decor · Kolkata, India
+              {str(page, "hero_eyebrow", "Panelart Decor · Kolkata, India · Exporting worldwide")}
             </p>
             <h1 className="max-w-3xl text-[clamp(44px,7.5vw,104px)] font-normal leading-[0.98]">
-              Stone, Reimagined.
+              {str(page, "hero_heading", "Natural Stone Veneer, Reimagined.")}
             </h1>
-            <p className="mt-7 max-w-lg text-[17px] leading-relaxed text-stone-300">
-              Stoneart brings genuine natural stone veneer and engineered poly stone surfaces to
-              architecture — thin, flexible material formats built for spaces that demand real
-              texture and design freedom in equal measure.
+            <p className="mt-6 max-w-xl text-[15px] font-medium uppercase tracking-[0.15em] text-ember-light">
+              {str(page, "hero_tagline", "East India\u2019s flexible stone veneer manufacturer & exporter")}
+            </p>
+            <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-stone-300">
+              {str(page, "hero_subheading",
+                "Stoneart brings genuine natural stone veneer and engineered Poly Stone surfaces to architecture — thin, flexible sheets of slate, quartzite, sandstone and marble, manufactured in Kolkata and shipped to architects, specifiers and distributors worldwide.")}
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Button href="/products">Explore Products</Button>
-              <Button href="/about" variant="outline-light">Discover Stoneart</Button>
+              <Button href={str(page, "cta_primary_href", "/products")}>
+                {str(page, "cta_primary_label", "Explore Products")}
+              </Button>
+              <Button href={str(page, "cta_secondary_href", "/exporter")} variant="outline-light">
+                {str(page, "cta_secondary_label", "Export Enquiry")}
+              </Button>
             </div>
           </Reveal>
         </Container>
@@ -106,29 +97,28 @@ export default function HomePage() {
         <Container wide className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
           <Reveal>
             <ProductMedia
-              src="/images/site/home/nature-surface.webp"
+              src={str(page, "intro_image", "/images/site/home/nature-surface.webp")}
               tone="limestone"
-              alt="Natural stone wall with warm veining beside a softly lit staircase"
+              alt={str(page, "intro_image_alt", "Natural stone wall with warm veining beside a softly lit staircase")}
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="aspect-[4/5] rounded-[var(--radius-sm)]"
             />
           </Reveal>
           <Reveal delay={2}>
             <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.24em] text-ember">
-              About Stoneart
+              {str(page, "intro_eyebrow", "About Stoneart")}
             </p>
             <h2 className="text-[clamp(30px,4.5vw,48px)] font-normal leading-tight">
-              Nature&rsquo;s surface.
+              {str(page, "intro_heading_line_1", "Nature\u2019s surface.")}
               <br />
-              Engineered for possibility.
+              {str(page, "intro_heading_line_2", "Engineered for possibility.")}
             </h2>
             <p className="mt-6 max-w-md text-[16px] leading-relaxed text-stone-600">
-              Stoneart takes the character of real stone and re-engineers it into a thin,
-              workable format — giving architects and designers the freedom to specify genuine
-              material on surfaces conventional stone could never reach.
+              {str(page, "intro_body",
+                "Stoneart takes the character of real stone and re-engineers it into a thin, workable format — giving architects and designers the freedom to specify genuine material on surfaces conventional stone could never reach.")}
             </p>
-            <Button href="/about/the-product" variant="text" className="mt-7 inline-flex">
-              Learn about the product
+            <Button href={str(page, "intro_link_href", "/about/the-product")} variant="text" className="mt-7 inline-flex">
+              {str(page, "intro_link_label", "Learn about the product")}
             </Button>
           </Reveal>
         </Container>
@@ -137,23 +127,29 @@ export default function HomePage() {
       {/* 03 — TWO PRODUCT WORLDS */}
       <section className="pb-24 md:pb-32">
         <Container wide>
-          <SectionHeading eyebrow="Our Range" title="Two material worlds" className="mb-12" />
+          <SectionHeading
+            eyebrow={str(page, "worlds_eyebrow", "Our Range")}
+            title={str(page, "worlds_heading", "Two material worlds")}
+            className="mb-12"
+          />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <ProductWorldCard
-              href="/products/natural-stone"
+              href={str(page, "world_1_href", "/products/natural-stone")}
               tone="clay"
-              image="/images/site/home/natural-stone-world.webp"
+              image={str(page, "world_1_image", "/images/site/home/natural-stone-world.webp")}
               imageAlt="Bathroom with a natural stone veneer wall"
-              title="Natural Stone"
-              description="Real slate, quartzite, sandstone and marble veneer, 1.5–2 mm thin and flexible, with authentic texture and grain."
+              title={str(page, "world_1_title", "Natural Stone")}
+              description={str(page, "world_1_description",
+                "Real slate, quartzite, sandstone and marble veneer, 1.5–2 mm thin and flexible, with authentic texture and grain.")}
             />
             <ProductWorldCard
-              href="/products/poly-stone"
+              href={str(page, "world_2_href", "/products/poly-stone")}
               tone="graphite"
-              image="/images/site/home/poly-stone-world.webp"
+              image={str(page, "world_2_image", "/images/site/home/poly-stone-world.webp")}
               imageAlt="Executive office with a large-format poly stone wall"
-              title="Poly Stone"
-              description="Large-format Poly Stone sheets with natural stone textures, made for wall cladding and decorative panels."
+              title={str(page, "world_2_title", "Poly Stone")}
+              description={str(page, "world_2_description",
+                "Large-format Poly Stone sheets with natural stone textures, made for wall cladding and decorative panels.")}
             />
           </div>
         </Container>
@@ -163,15 +159,15 @@ export default function HomePage() {
       <section className="bg-stone-900 py-24 text-stone-50 md:py-32">
         <Container wide>
           <SectionHeading
-            eyebrow="Why Stoneart"
-            title="Engineered by nature, refined by design"
+            eyebrow={str(page, "why_eyebrow", "Why Stoneart")}
+            title={str(page, "why_heading", "Engineered by nature, refined by design")}
             dark
             align="center"
             className="mb-16"
           />
           <div className="grid grid-cols-1 gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {whyStoneartFeatures.map((f, i) => (
-              <Reveal key={f.title} delay={((i % 4) + 1) as 1 | 2 | 3 | 4} className="text-center sm:text-left">
+            {whyFeatures.map((f, i) => (
+              <Reveal key={`${f.title}-${i}`} delay={((i % 4) + 1) as 1 | 2 | 3 | 4} className="text-center sm:text-left">
                 <span className="font-display text-[38px] text-ember-light">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -187,9 +183,9 @@ export default function HomePage() {
       <section className="py-24 md:py-32">
         <Container wide>
           <SectionHeading
-            eyebrow="Where It Works"
-            title="An architectural material, not a finish"
-            description="From feature walls to furniture, Stoneart surfaces move across scales and contexts."
+            eyebrow={str(page, "applications_eyebrow", "Where It Works")}
+            title={str(page, "applications_heading", "An architectural material, not a finish")}
+            description={str(page, "applications_description", "From feature walls to furniture, Stoneart surfaces move across scales and contexts.")}
             className="mb-12"
           />
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:grid-rows-2">
@@ -225,16 +221,17 @@ export default function HomePage() {
         <Container wide className="relative max-w-xl">
           <Reveal>
             <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.24em] text-ember-light">
-              Manufacturing
+              {str(page, "manufacturing_eyebrow", "Manufacturing")}
             </p>
-            <h2 className="text-[clamp(30px,4.5vw,48px)] font-normal">From Stone to Surface</h2>
+            <h2 className="text-[clamp(30px,4.5vw,48px)] font-normal">
+              {str(page, "manufacturing_heading", "From Stone to Surface")}
+            </h2>
             <p className="mt-5 text-[16px] leading-relaxed text-stone-300">
-              Every Stoneart sheet moves through sourcing, preparation, backing and finishing
-              before it reaches a project — a process built around preserving what makes stone
-              worth specifying in the first place.
+              {str(page, "manufacturing_body",
+                "Every Stoneart sheet moves through sourcing, preparation, backing and finishing before it reaches a project — a process built around preserving what makes stone worth specifying in the first place.")}
             </p>
-            <Button href="/manufacturing" variant="outline-light" className="mt-8 inline-flex">
-              Discover Manufacturing
+            <Button href={str(page, "manufacturing_cta_href", "/manufacturing")} variant="outline-light" className="mt-8 inline-flex">
+              {str(page, "manufacturing_cta_label", "Discover Manufacturing")}
             </Button>
           </Reveal>
         </Container>
@@ -285,15 +282,17 @@ export default function HomePage() {
         <Container wide className="max-w-2xl text-center">
           <Reveal>
             <h2 className="text-[clamp(30px,4.5vw,48px)] font-normal text-stone-900">
-              Let&rsquo;s build something remarkable.
+              {str(page, "final_cta_heading", "Let\u2019s build something remarkable.")}
             </h2>
             <p className="mt-5 text-[16px] leading-relaxed text-stone-600">
-              Tell us about your project and our team will help you choose the right surface.
+              {str(page, "final_cta_body", "Tell us about your project and our team will help you choose the right surface.")}
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-              <Button href="/contact">Contact Us</Button>
+              <Button href={str(page, "final_cta_primary_href", "/contact")}>
+                {str(page, "final_cta_primary_label", "Contact Us")}
+              </Button>
               <Button href={`tel:${siteSettings.contact.phones[0].replace(/\s+/g, "")}`} variant="secondary">
-                Call Us
+                {str(page, "final_cta_secondary_label", "Call Us")}
               </Button>
             </div>
           </Reveal>
