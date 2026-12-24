@@ -74,6 +74,9 @@ export default function HomePage() {
                 "Stoneart brings genuine natural stone veneer and engineered Poly Stone surfaces to architecture — thin, flexible sheets of slate, quartzite, sandstone and marble, manufactured in Kolkata and shipped to architects, specifiers and distributors worldwide.")}
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
+              <Button href={str(page, "cta_highlight_href", "/contact")} variant="highlight">
+                {str(page, "cta_highlight_label", "Enquire Now")}
+              </Button>
               <Button href={str(page, "cta_primary_href", "/products")}>
                 {str(page, "cta_primary_label", "Explore Products")}
               </Button>
