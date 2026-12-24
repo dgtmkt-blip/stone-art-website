@@ -19,11 +19,18 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about/the-product" },
 };
 
-const anatomyLayers = [
-  { title: "Natural Stone Face", description: "A fine layer of genuine slate or quartz, carrying the stone's true colour and grain." },
-  { title: "Flexible Backing", description: "A backing layer that gives the sheet its bend and its ability to adhere to varied substrates." },
-  { title: "Substrate Ready", description: "Prepared for application to walls, furniture and curved architectural surfaces." },
-];
+const anatomyLayers = [1, 2, 3].map((n) => ({
+  title: str(page, `anatomy_${n}_title`, [
+    "Natural Stone Face",
+    "Flexible Backing",
+    "Substrate Ready",
+  ][n - 1]),
+  description: str(page, `anatomy_${n}_desc`, [
+    "A fine layer of genuine slate or quartz, carrying the stone's true colour and grain.",
+    "A backing layer that gives the sheet its bend and its ability to adhere to varied substrates.",
+    "Prepared for application to walls, furniture and curved architectural surfaces.",
+  ][n - 1]),
+}));
 
 export default function TheProductPage() {
   return (
@@ -72,8 +79,8 @@ export default function TheProductPage() {
       <section className="bg-stone-900 py-24 text-stone-50 md:py-32">
         <Container wide>
           <SectionHeading
-            eyebrow="Material Anatomy"
-            title="How a sheet is built"
+            eyebrow={str(page, "anatomy_eyebrow", "Material Anatomy")}
+            title={str(page, "anatomy_heading", "How a sheet is built")}
             dark
             align="center"
             className="mb-16"
@@ -88,8 +95,7 @@ export default function TheProductPage() {
             ))}
           </div>
           <p className="mt-8 max-w-xl text-[13px] text-stone-500">
-            Simplified representation for illustration. A detailed construction diagram will
-            replace this once approved by Stoneart.
+            {str(page, "anatomy_note", "Simplified representation for illustration. A detailed construction diagram will replace this once approved by Stoneart.")}
           </p>
         </Container>
       </section>
@@ -99,30 +105,32 @@ export default function TheProductPage() {
         <Container wide className="grid grid-cols-1 gap-14 lg:grid-cols-2">
           <Reveal>
             <ProductMedia
-              src="/images/site/about/the-product-surface-character.webp"
+              src={str(page, "sc_image", "/images/site/about/the-product-surface-character.webp")}
               tone="copper"
-              alt="Natural stone veneer showing surface character"
+              alt={str(page, "sc_image_alt", "Natural stone veneer showing surface character")}
               sizes="(min-width: 1024px) 560px, 100vw"
               className="aspect-[4/3] rounded-[var(--radius-sm)]"
             />
-            <h3 className="mt-6 font-display text-[22px] text-stone-900">Surface Character</h3>
+            <h3 className="mt-6 font-display text-[22px] text-stone-900">
+              {str(page, "sc_title", "Surface Character")}
+            </h3>
             <p className="mt-2 text-[15px] leading-relaxed text-stone-600">
-              Because each sheet is genuine stone, colour and grain vary naturally from sheet to
-              sheet — a quality treated as a feature, not an inconsistency.
+              {str(page, "sc_description", "Because each sheet is genuine stone, colour and grain vary naturally from sheet to sheet \u2014 a quality treated as a feature, not an inconsistency.")}
             </p>
           </Reveal>
           <Reveal delay={2}>
             <ProductMedia
-              src="/images/site/about/the-product-flexibility.webp"
+              src={str(page, "fl_image", "/images/site/about/the-product-flexibility.webp")}
               tone="clay"
-              alt="Natural stone veneer applied to a curved surface"
+              alt={str(page, "fl_image_alt", "Natural stone veneer applied to a curved surface")}
               sizes="(min-width: 1024px) 560px, 100vw"
               className="aspect-[4/3] rounded-[var(--radius-sm)]"
             />
-            <h3 className="mt-6 font-display text-[22px] text-stone-900">Flexibility</h3>
+            <h3 className="mt-6 font-display text-[22px] text-stone-900">
+              {str(page, "fl_title", "Flexibility")}
+            </h3>
             <p className="mt-2 text-[15px] leading-relaxed text-stone-600">
-              The flexible backing allows sheets to bend around columns, curved furniture edges
-              and detailing that solid stone slab cannot follow.
+              {str(page, "fl_description", "The flexible backing allows sheets to bend around columns, curved furniture edges and detailing that solid stone slab cannot follow.")}
             </p>
           </Reveal>
         </Container>

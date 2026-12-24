@@ -126,6 +126,19 @@ async function route(request: Request, env: Env): Promise<Response> {
     const productImages = /^\/api\/products\/([a-f0-9-]{36})\/images$/.exec(path);
     if (productImages && method === "PUT") return setProductImages(request, env, productImages[1]);
 
+    // Downloads (catalogue + certification PDFs — rendered on /catalogue
+    // and /certification). Files themselves live under /public on disk;
+    // this just manages the metadata the frontend lists.
+    if (path === "/api/downloads" && method === "GET")  return listDownloads(env, url);
+    if (path === "/api/downloads" && method === "POST") return createDownload(request, env);
+    if (path === "/api/downloads/reorder" && method === "POST") return reorderDownloads(request, env);
+    const downloadRow = /^\/api\/downloads\/([a-f0-9-]{36})$/.exec(path);
+    if (downloadRow) {
+      const id = downloadRow[1];
+      if (method === "PATCH")  return updateDownload(request, env, id);
+      if (method === "DELETE") return deleteDownload(env, id);
+    }
+
     // Media (phase 2)
     if (path === "/api/media" && method === "GET")  return listMedia(env, url);
     if (path === "/api/media" && method === "POST") return uploadMedia(request, env);
@@ -377,6 +390,88 @@ async function updateAttribute(request: Request, env: Env, id: string): Promise<
 async function deleteAttribute(env: Env, id: string): Promise<Response> {
   const sql = neon(env.DATABASE_URL);
   await sql`DELETE FROM product_attributes WHERE id = ${id}`;
+  return jsonOk({ ok: true });
+}
+
+// ────────────────────────────────────────────────────────────────
+// Downloads (catalogue + certification PDFs)
+// ────────────────────────────────────────────────────────────────
+
+const DOWNLOAD_GROUPS = new Set(["catalogue", "certification"]);
+
+async function listDownloads(env: Env, url: URL): Promise<Response> {
+  const sql = neon(env.DATABASE_URL);
+  const group = url.searchParams.get("group");
+  const rows = group
+    ? await sql`SELECT * FROM downloads WHERE group_key = ${group} AND archived_at IS NULL ORDER BY sort_order, label`
+    : await sql`SELECT * FROM downloads WHERE archived_at IS NULL ORDER BY group_key, sort_order, label`;
+  return jsonOk({ rows });
+}
+
+async function createDownload(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request);
+  const group_key = typeof body?.group_key === "string" ? body.group_key : "";
+  const label = typeof body?.label === "string" ? body.label.trim() : "";
+  const file_url = typeof body?.file_url === "string" ? body.file_url.trim() : "";
+  if (!DOWNLOAD_GROUPS.has(group_key)) return jsonErr(400, "invalid_group");
+  if (!label) return jsonErr(400, "label_required");
+  if (!file_url) return jsonErr(400, "file_url_required");
+  const slug = typeof body?.slug === "string" && body.slug ? slugify(body.slug) : slugify(label);
+  const description = typeof body?.description === "string" ? body.description : "";
+  const thumb_url = typeof body?.thumb_url === "string" ? body.thumb_url.trim() : "";
+  const size_label = typeof body?.size_label === "string" ? body.size_label.trim() : "";
+  const sort_order = typeof body?.sort_order === "number" ? body.sort_order : 999;
+  const sql = neon(env.DATABASE_URL);
+  try {
+    const [row] = await sql`
+      INSERT INTO downloads (group_key, slug, label, description, file_url, thumb_url, size_label, sort_order)
+      VALUES (${group_key}, ${slug}, ${label}, ${description}, ${file_url}, ${thumb_url}, ${size_label}, ${sort_order})
+      RETURNING *
+    `;
+    return jsonOk({ row });
+  } catch (e: any) {
+    if (String(e?.message || "").includes("duplicate")) return jsonErr(409, "already_exists");
+    throw e;
+  }
+}
+
+async function updateDownload(request: Request, env: Env, id: string): Promise<Response> {
+  const body = await readJson(request);
+  const sql = neon(env.DATABASE_URL);
+  const [row] = await sql`
+    UPDATE downloads SET
+      label       = COALESCE(${typeof body?.label       === "string" ? body.label.trim()       : null}, label),
+      slug        = COALESCE(${typeof body?.slug        === "string" && body.slug ? slugify(body.slug) : null}, slug),
+      description = COALESCE(${typeof body?.description === "string" ? body.description        : null}, description),
+      file_url    = COALESCE(${typeof body?.file_url    === "string" ? body.file_url.trim()    : null}, file_url),
+      thumb_url   = COALESCE(${typeof body?.thumb_url   === "string" ? body.thumb_url.trim()   : null}, thumb_url),
+      size_label  = COALESCE(${typeof body?.size_label  === "string" ? body.size_label.trim()  : null}, size_label),
+      sort_order  = COALESCE(${typeof body?.sort_order  === "number" ? body.sort_order         : null}, sort_order),
+      updated_at  = now()
+    WHERE id = ${id} AND archived_at IS NULL
+    RETURNING *
+  `;
+  if (!row) return jsonErr(404, "not_found");
+  return jsonOk({ row });
+}
+
+async function deleteDownload(env: Env, id: string): Promise<Response> {
+  const sql = neon(env.DATABASE_URL);
+  await sql`UPDATE downloads SET archived_at = now() WHERE id = ${id}`;
+  return jsonOk({ ok: true });
+}
+
+async function reorderDownloads(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request);
+  const ids = Array.isArray(body?.ids) ? body.ids.filter((i: unknown) => typeof i === "string") : [];
+  if (!ids.length) return jsonErr(400, "ids_required");
+  const sql = neon(env.DATABASE_URL);
+  // Persist new order by rewriting sort_order in 10-step increments.
+  await Promise.all(
+    ids.map((id: string, idx: number) =>
+      sql`UPDATE downloads SET sort_order = ${(idx + 1) * 10}, updated_at = now() WHERE id = ${id}`
+    )
+  );
   return jsonOk({ ok: true });
 }
 

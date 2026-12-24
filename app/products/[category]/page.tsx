@@ -7,6 +7,7 @@ import { PageHero } from "@/components/PageHero";
 import { ProductCatalogue } from "@/components/ProductCatalogue";
 import { Reveal } from "@/components/Reveal";
 import { CATEGORY_META, getProductsByCategory } from "@/lib/data/products";
+import { getPage, str } from "@/lib/data/pages";
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd } from "@/lib/structured-data";
 import type { ProductCategorySlug } from "@/lib/types";
 
@@ -83,9 +84,10 @@ export async function generateMetadata(props: PageProps<"/products/[category]">)
   const { category } = await props.params;
   if (!isCategory(category)) return {};
   const meta = CATEGORY_META[category];
+  const page = getPage(`category-${category}`);
   return {
-    title: meta.seoTitle,
-    description: meta.description,
+    title: page.metaTitle || meta.seoTitle,
+    description: page.metaDescription || meta.description,
     alternates: { canonical: `/products/${category}` },
   };
 }
@@ -96,18 +98,31 @@ export default async function ProductCategoryPage(props: PageProps<"/products/[c
 
   const meta = CATEGORY_META[category];
   const copy = CATEGORY_INTRO[category];
+  const page = getPage(`category-${category}`);
   const products = getProductsByCategory(category);
   const categoryUrl = `https://panelart.in/products/${category}`;
+  const heading = str(page, "hero_heading", meta.label);
   const crumbs = [
     { label: "Home", href: "/" },
     { label: "Products", href: "/products" },
-    { label: meta.label },
+    { label: heading },
   ];
+
+  const faqs = [1, 2, 3, 4]
+    .map((n) => ({
+      question: str(page, `faq_${n}_q`, copy.faqs[n - 1]?.question || ""),
+      answer:   str(page, `faq_${n}_a`, copy.faqs[n - 1]?.answer   || ""),
+    }))
+    .filter((f) => f.question && f.answer);
+
+  const intros = [1, 2, 3]
+    .map((n) => str(page, `intro_para_${n}`, copy.intro[n - 1] || ""))
+    .filter(Boolean);
 
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
-      <JsonLd data={faqJsonLd(copy.faqs)} />
+      <JsonLd data={faqJsonLd(faqs)} />
       <JsonLd
         data={itemListJsonLd(
           categoryUrl,
@@ -118,18 +133,18 @@ export default async function ProductCategoryPage(props: PageProps<"/products/[c
         )}
       />
       <PageHero
-        eyebrow="Products"
-        title={meta.label}
-        description={meta.description}
+        eyebrow={str(page, "hero_eyebrow", "Products")}
+        title={heading}
+        description={str(page, "hero_subheading", meta.description)}
         breadcrumbs={crumbs}
         tone={meta.tone}
-        image={`/images/site/banners/${category}.webp`}
+        image={str(page, "hero_image", `/images/site/banners/${category}.webp`)}
       />
       <section className="pt-20 md:pt-24">
         <Container wide className="max-w-4xl">
           <Reveal>
             <div className="space-y-5 text-[16px] leading-relaxed text-stone-600">
-              {copy.intro.map((para, i) => (
+              {intros.map((para, i) => (
                 <p key={i}>{para}</p>
               ))}
             </div>
@@ -146,10 +161,10 @@ export default async function ProductCategoryPage(props: PageProps<"/products/[c
         <Container wide className="max-w-4xl">
           <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.24em] text-ember">FAQ</p>
           <h2 className="mb-10 text-[clamp(26px,4vw,38px)] font-normal text-stone-900">
-            {meta.label} — common questions
+            {heading} — common questions
           </h2>
           <dl className="divide-y divide-stone-200">
-            {copy.faqs.map((f) => (
+            {faqs.map((f) => (
               <Reveal key={f.question}>
                 <div className="py-6">
                   <dt className="text-[18px] font-medium text-stone-900">{f.question}</dt>

@@ -16,44 +16,24 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about/why-stoneart" },
 };
 
-const benefits = [
-  {
-    title: "Genuine Material",
-    description: "Natural Stone surfaces are authentic slate and quartz — not a printed or laminated imitation.",
-    image: "/images/site/about/why-stoneart-1-genuine.webp",
-    tone: "slate" as const,
-  },
-  {
-    title: "Thin & Flexible",
-    description: "A format that reaches curves, columns and detailing conventional stone slab cannot follow.",
-    image: "/images/site/about/why-stoneart-2-flexible.webp",
-    tone: "clay" as const,
-  },
-  {
-    title: "Lightweight Handling",
-    description: "Reduced weight simplifies transport, handling and on-site installation.",
-    image: "/images/site/about/why-stoneart-3-lightweight.webp",
-    tone: "sand" as const,
-  },
-  {
-    title: "Design Versatility",
-    description: "One material family spans feature walls, furniture, facades and hospitality interiors.",
-    image: "/images/site/about/why-stoneart-4-versatility.webp",
-    tone: "copper" as const,
-  },
-  {
-    title: "Specification Consistency",
-    description: "Poly Stone surfaces are engineered for predictable tone across large-scale projects.",
-    image: "/images/site/about/why-stoneart-5-consistency.webp",
-    tone: "graphite" as const,
-  },
-  {
-    title: "Considered Character",
-    description: "Every finish is developed to read as intentional material choice, not decorative surface.",
-    image: "/images/site/about/why-stoneart-6-character.webp",
-    tone: "silver" as const,
-  },
+const DEFAULT_BENEFITS: { title: string; description: string; image: string; alt: string; tone: "slate" | "clay" | "sand" | "copper" | "graphite" | "silver" }[] = [
+  { title: "Genuine Material",          description: "Natural Stone surfaces are authentic slate and quartz \u2014 not a printed or laminated imitation.",         image: "/images/site/about/why-stoneart-1-genuine.webp",      alt: "Genuine Material \u2014 Stoneart",          tone: "slate" },
+  { title: "Thin & Flexible",           description: "A format that reaches curves, columns and detailing conventional stone slab cannot follow.",                  image: "/images/site/about/why-stoneart-2-flexible.webp",     alt: "Thin & Flexible \u2014 Stoneart",           tone: "clay" },
+  { title: "Lightweight Handling",      description: "Reduced weight simplifies transport, handling and on-site installation.",                                      image: "/images/site/about/why-stoneart-3-lightweight.webp",  alt: "Lightweight Handling \u2014 Stoneart",      tone: "sand" },
+  { title: "Design Versatility",        description: "One material family spans feature walls, furniture, facades and hospitality interiors.",                       image: "/images/site/about/why-stoneart-4-versatility.webp",  alt: "Design Versatility \u2014 Stoneart",        tone: "copper" },
+  { title: "Specification Consistency", description: "Poly Stone surfaces are engineered for predictable tone across large-scale projects.",                         image: "/images/site/about/why-stoneart-5-consistency.webp",  alt: "Specification Consistency \u2014 Stoneart", tone: "graphite" },
+  { title: "Considered Character",      description: "Every finish is developed to read as intentional material choice, not decorative surface.",                    image: "/images/site/about/why-stoneart-6-character.webp",    alt: "Considered Character \u2014 Stoneart",      tone: "silver" },
 ];
+const benefits = DEFAULT_BENEFITS.map((b, i) => {
+  const n = i + 1;
+  return {
+    title:       str(page, `ben_${n}_title`,       b.title),
+    description: str(page, `ben_${n}_description`, b.description),
+    image:       str(page, `ben_${n}_image`,       b.image),
+    alt:         str(page, `ben_${n}_image_alt`,   b.alt),
+    tone:        b.tone,
+  };
+});
 
 export default function WhyStoneartPage() {
   return (
@@ -74,11 +54,11 @@ export default function WhyStoneartPage() {
       <section className="py-24 md:py-32">
         <Container wide className="grid grid-cols-1 gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
           {benefits.map((benefit, i) => (
-            <Reveal key={benefit.title} delay={((i % 4) + 1) as 1 | 2 | 3 | 4}>
+            <Reveal key={`ben-${i}`} delay={((i % 4) + 1) as 1 | 2 | 3 | 4}>
               <ProductMedia
                 src={benefit.image}
                 tone={benefit.tone}
-                alt={`${benefit.title} — Stoneart`}
+                alt={benefit.alt}
                 sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
                 className="aspect-[4/3] rounded-[var(--radius-sm)]"
               />
@@ -94,8 +74,8 @@ export default function WhyStoneartPage() {
         title={str(page, "cta_heading", "See the full collection")}
         tone="slate"
         actions={[
-          { label: "Explore Products", href: "/products" },
-          { label: "Talk to Our Team", href: "/contact", variant: "outline-light" },
+          { label: str(page, "cta_1_label", "Explore Products"), href: str(page, "cta_1_href", "/products") },
+          { label: str(page, "cta_2_label", "Talk to Our Team"), href: str(page, "cta_2_href", "/contact"), variant: "outline-light" },
         ]}
       />
     </>

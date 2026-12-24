@@ -211,6 +211,8 @@ const NAV_TREE = [
   { id:'pages', label:'Pages', icon:'\u25A4', children: [
     { id:'pages/home',                  label:'Home' },
     { id:'pages/products-list',         label:'Products \u2014 Listing intro' },
+    { id:'pages/category-natural-stone', label:'Products \u2014 Natural Stone page' },
+    { id:'pages/category-poly-stone',    label:'Products \u2014 Poly Stone page' },
     { id:'pages/about',                 label:'About Us \u2014 Overview' },
     { id:'pages/about-the-product',     label:'About Us \u2014 The Product' },
     { id:'pages/about-why-stoneart',    label:'About Us \u2014 Why Stoneart' },
@@ -222,12 +224,7 @@ const NAV_TREE = [
     { id:'pages/certification',         label:'About Product \u2014 Certification' },
     { id:'pages/projects',              label:'Projects \u2014 Listing' },
     { id:'pages/blog',                  label:'Blog \u2014 Listing' },
-    // Download dropdown on the public site has TWO children: Catalogue and
-    // Certification. Certification is already editable under About Product
-    // above; this alias row mirrors the public nav so it is also reachable
-    // from the Download group. Both rows open the same page editor.
     { id:'pages/catalogue',             label:'Download \u2014 Catalogue' },
-    { id:'pages/certification',         label:'Download \u2014 Certification' },
     { id:'pages/contact',               label:'Contact' },
     { id:'pages/exporter',              label:'(SEO) Exporter' },
     { id:'pages/manufacturer',          label:'(SEO) Manufacturer' },
@@ -250,6 +247,10 @@ const NAV_TREE = [
     { id:'attributes/size',         label:'Sheet Size' },
     { id:'attributes/backing',      label:'Backing' },
     { id:'attributes/feature',      label:'Features' },
+  ]},
+  { id:'downloads', label:'Downloads', icon:'\u2913', children: [
+    { id:'downloads/catalogue',     label:'Catalogue files' },
+    { id:'downloads/certification', label:'Certification files' },
   ]},
 ];
 
@@ -442,6 +443,12 @@ async function renderTab() {
     'products/categories':  { kind:'category',      title:'Categories',    intro:'The top chips on /products (currently "Natural Stone" and "Poly Stone"). Each category becomes a URL path: /products/{slug}. Add a new category here and it becomes selectable on every product.' },
   };
   if (attrMap[t]) return renderAttributeManager(main, attrMap[t]);
+
+  const downloadMap: Record<string, { group: string; title: string; intro: string; publicPath: string }> = {
+    'downloads/catalogue':     { group: 'catalogue',     title: 'Catalogue files',     publicPath: '/catalogue',     intro: 'The PDFs shown on panelart.in/catalogue. Edit label, description, size, link to the file and reorder. Upload new PDFs by sending the file to Claude or dropping it in public/downloads/ in the repo, then paste the served path here (e.g. /downloads/my-file.pdf).' },
+    'downloads/certification': { group: 'certification', title: 'Certification files', publicPath: '/certification', intro: 'The PDFs shown on panelart.in/certification. Same flow as above \u2014 drop a file in public/certifications/ and paste /certifications/my-file.pdf below.' },
+  };
+  if (downloadMap[t]) return renderDownloadsManager(main, downloadMap[t]);
 
   // Everything else → coming-next placeholder with a clear "tell Claude" nudge.
   return renderComingSoon(main, t);
@@ -672,6 +679,26 @@ const PAGE_FIELD_PRESETS = {
     { k:'intro_heading',    label:'Intro heading',                                                  type:'text' },
     { k:'intro_body',       label:'Intro body (two paragraphs \u2014 separate with blank line)',    type:'textarea', rows:8 },
     { k:'intro_image',      label:'Intro image',                                                    type:'image' },
+    { group:'MATERIAL ANATOMY (the dark three-card "How a sheet is built" section)' },
+    { k:'anatomy_eyebrow',  label:'Section eyebrow',                                                type:'text' },
+    { k:'anatomy_heading',  label:'Section heading',                                                type:'text' },
+    { k:'anatomy_1_title',  label:'Card 1 \u2014 Title',                                            type:'text' },
+    { k:'anatomy_1_desc',   label:'Card 1 \u2014 Description',                                      type:'textarea', rows:3 },
+    { k:'anatomy_2_title',  label:'Card 2 \u2014 Title',                                            type:'text' },
+    { k:'anatomy_2_desc',   label:'Card 2 \u2014 Description',                                      type:'textarea', rows:3 },
+    { k:'anatomy_3_title',  label:'Card 3 \u2014 Title',                                            type:'text' },
+    { k:'anatomy_3_desc',   label:'Card 3 \u2014 Description',                                      type:'textarea', rows:3 },
+    { k:'anatomy_note',     label:'Small note below cards',                                         type:'textarea', rows:2 },
+    { group:'SURFACE CHARACTER (left tile, below anatomy)' },
+    { k:'sc_image',         label:'Image',                                                          type:'image' },
+    { k:'sc_image_alt',     label:'Image alt text',                                                 type:'text' },
+    { k:'sc_title',         label:'Title',                                                          type:'text' },
+    { k:'sc_description',   label:'Description',                                                    type:'textarea', rows:3 },
+    { group:'FLEXIBILITY (right tile, below anatomy)' },
+    { k:'fl_image',         label:'Image',                                                          type:'image' },
+    { k:'fl_image_alt',     label:'Image alt text',                                                 type:'text' },
+    { k:'fl_title',         label:'Title',                                                          type:'text' },
+    { k:'fl_description',   label:'Description',                                                    type:'textarea', rows:3 },
     { group:'FINAL CTA' },
     { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
     { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
@@ -685,9 +712,43 @@ const PAGE_FIELD_PRESETS = {
     { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
     { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
     { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'BENEFIT CARD 1' },
+    { k:'ben_1_image',      label:'Image',                                                          type:'image' },
+    { k:'ben_1_image_alt',  label:'Image alt text',                                                 type:'text' },
+    { k:'ben_1_title',      label:'Title',                                                          type:'text' },
+    { k:'ben_1_description', label:'Description',                                                   type:'textarea', rows:3 },
+    { group:'BENEFIT CARD 2' },
+    { k:'ben_2_image',      label:'Image',                                                          type:'image' },
+    { k:'ben_2_image_alt',  label:'Image alt text',                                                 type:'text' },
+    { k:'ben_2_title',      label:'Title',                                                          type:'text' },
+    { k:'ben_2_description', label:'Description',                                                   type:'textarea', rows:3 },
+    { group:'BENEFIT CARD 3' },
+    { k:'ben_3_image',      label:'Image',                                                          type:'image' },
+    { k:'ben_3_image_alt',  label:'Image alt text',                                                 type:'text' },
+    { k:'ben_3_title',      label:'Title',                                                          type:'text' },
+    { k:'ben_3_description', label:'Description',                                                   type:'textarea', rows:3 },
+    { group:'BENEFIT CARD 4' },
+    { k:'ben_4_image',      label:'Image',                                                          type:'image' },
+    { k:'ben_4_image_alt',  label:'Image alt text',                                                 type:'text' },
+    { k:'ben_4_title',      label:'Title',                                                          type:'text' },
+    { k:'ben_4_description', label:'Description',                                                   type:'textarea', rows:3 },
+    { group:'BENEFIT CARD 5' },
+    { k:'ben_5_image',      label:'Image',                                                          type:'image' },
+    { k:'ben_5_image_alt',  label:'Image alt text',                                                 type:'text' },
+    { k:'ben_5_title',      label:'Title',                                                          type:'text' },
+    { k:'ben_5_description', label:'Description',                                                   type:'textarea', rows:3 },
+    { group:'BENEFIT CARD 6' },
+    { k:'ben_6_image',      label:'Image',                                                          type:'image' },
+    { k:'ben_6_image_alt',  label:'Image alt text',                                                 type:'text' },
+    { k:'ben_6_title',      label:'Title',                                                          type:'text' },
+    { k:'ben_6_description', label:'Description',                                                   type:'textarea', rows:3 },
     { group:'FINAL CTA' },
     { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
     { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_1_label',      label:'Primary button \u2014 Label',                                    type:'text' },
+    { k:'cta_1_href',       label:'Primary button \u2014 Link',                                     type:'text' },
+    { k:'cta_2_label',      label:'Secondary button \u2014 Label',                                  type:'text' },
+    { k:'cta_2_href',       label:'Secondary button \u2014 Link',                                   type:'text' },
   ],
   'about-technical-data': [
     { group:'HERO BANNER' },
@@ -696,14 +757,37 @@ const PAGE_FIELD_PRESETS = {
     { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
     { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
     { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
-    { group:'OVERVIEW section' },
+    { group:'OVERVIEW section (intro)' },
     { k:'overview_heading', label:'Overview heading',                                               type:'text' },
     { k:'overview_body',    label:'Overview body',                                                  type:'textarea', rows:3 },
-    { group:'SHEET SIZES section' },
+    { group:'OVERVIEW TABLE (6 rows of specs)' },
+    { k:'ov_1_label',       label:'Row 1 \u2014 Label',                                             type:'text' },
+    { k:'ov_1_value',       label:'Row 1 \u2014 Value',                                             type:'text' },
+    { k:'ov_2_label',       label:'Row 2 \u2014 Label',                                             type:'text' },
+    { k:'ov_2_value',       label:'Row 2 \u2014 Value',                                             type:'text' },
+    { k:'ov_3_label',       label:'Row 3 \u2014 Label',                                             type:'text' },
+    { k:'ov_3_value',       label:'Row 3 \u2014 Value',                                             type:'text' },
+    { k:'ov_4_label',       label:'Row 4 \u2014 Label',                                             type:'text' },
+    { k:'ov_4_value',       label:'Row 4 \u2014 Value',                                             type:'text' },
+    { k:'ov_5_label',       label:'Row 5 \u2014 Label',                                             type:'text' },
+    { k:'ov_5_value',       label:'Row 5 \u2014 Value',                                             type:'text' },
+    { k:'ov_6_label',       label:'Row 6 \u2014 Label',                                             type:'text' },
+    { k:'ov_6_value',       label:'Row 6 \u2014 Value',                                             type:'text' },
+    { group:'SHEET SIZES section (two tiles)' },
     { k:'sizes_heading',    label:'Sheet Sizes heading',                                            type:'text' },
-    { group:'DOWNLOADS section' },
+    { k:'sizes_ns_title',   label:'Natural Stone tile \u2014 Title',                                type:'text' },
+    { k:'sizes_ns_lines',   label:'Natural Stone tile \u2014 Sizes (one per line)',                 type:'textarea', rows:3 },
+    { k:'sizes_ps_title',   label:'Poly Stone tile \u2014 Title',                                   type:'text' },
+    { k:'sizes_ps_lines',   label:'Poly Stone tile \u2014 Sizes (one per line)',                    type:'textarea', rows:3 },
+    { group:'DOWNLOADS section (three rows)' },
     { k:'downloads_heading',label:'Downloads heading',                                              type:'text' },
     { k:'downloads_body',   label:'Downloads body',                                                 type:'textarea', rows:2 },
+    { k:'dl_1_label',       label:'Row 1 \u2014 Label',                                             type:'text' },
+    { k:'dl_1_href',        label:'Row 1 \u2014 File path (leave blank to show "Coming Soon")',    type:'text' },
+    { k:'dl_2_label',       label:'Row 2 \u2014 Label',                                             type:'text' },
+    { k:'dl_2_href',        label:'Row 2 \u2014 File path (leave blank to show "Coming Soon")',    type:'text' },
+    { k:'dl_3_label',       label:'Row 3 \u2014 Label',                                             type:'text' },
+    { k:'dl_3_href',        label:'Row 3 \u2014 File path (leave blank to show "Coming Soon")',    type:'text' },
   ],
 
   catalogue: [
@@ -744,11 +828,250 @@ const PAGE_FIELD_PRESETS = {
     { k:'cta_body',         label:'CTA body',                                                       type:'textarea', rows:2 },
   ],
 
+  // /backing \u2014 hero + "Why backing matters" intro + three type cards + CTA
+  backing: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'INTRO \u2014 Why backing matters' },
+    { k:'intro_heading',    label:'Section heading',                                                type:'text' },
+    { k:'intro_body',       label:'Body paragraph',                                                 type:'textarea', rows:5 },
+    { group:'TYPES OF BACKING \u2014 Section heading' },
+    { k:'types_heading',    label:'Section heading',                                                type:'text' },
+    { group:'TYPE CARD 1' },
+    { k:'type_1_title',     label:'Title',                                                          type:'text' },
+    { k:'type_1_description', label:'Description',                                                  type:'textarea', rows:3 },
+    { group:'TYPE CARD 2' },
+    { k:'type_2_title',     label:'Title',                                                          type:'text' },
+    { k:'type_2_description', label:'Description',                                                  type:'textarea', rows:3 },
+    { group:'TYPE CARD 3' },
+    { k:'type_3_title',     label:'Title',                                                          type:'text' },
+    { k:'type_3_description', label:'Description',                                                  type:'textarea', rows:3 },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_body',         label:'CTA body',                                                       type:'textarea', rows:2 },
+    { k:'cta_label',        label:'Button text',                                                    type:'text' },
+    { k:'cta_href',         label:'Button link',                                                    type:'text' },
+  ],
+
+  // /packing \u2014 hero + two photos + four spec rows + closing tagline + CTA
+  packing: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'PACKING PHOTOS (two images side by side, under the hero)' },
+    { k:'photo_1_image',    label:'Photo 1 \u2014 Image',                                           type:'image' },
+    { k:'photo_1_image_alt',label:'Photo 1 \u2014 Alt text',                                        type:'text' },
+    { k:'photo_2_image',    label:'Photo 2 \u2014 Image',                                           type:'image' },
+    { k:'photo_2_image_alt',label:'Photo 2 \u2014 Alt text',                                        type:'text' },
+    { group:'SPEC ROW 1 \u2014 Sheet Sizes' },
+    { k:'spec_1_title',     label:'Row title',                                                      type:'text' },
+    { k:'spec_1_rows',      label:'Rows (one bullet per line)',                                     type:'textarea', rows:4 },
+    { group:'SPEC ROW 2 \u2014 Crating' },
+    { k:'spec_2_title',     label:'Row title',                                                      type:'text' },
+    { k:'spec_2_rows',      label:'Rows (one bullet per line)',                                     type:'textarea', rows:4 },
+    { group:'SPEC ROW 3 \u2014 Weight' },
+    { k:'spec_3_title',     label:'Row title',                                                      type:'text' },
+    { k:'spec_3_rows',      label:'Rows (one bullet per line)',                                     type:'textarea', rows:4 },
+    { group:'SPEC ROW 4 \u2014 Shipping' },
+    { k:'spec_4_title',     label:'Row title',                                                      type:'text' },
+    { k:'spec_4_rows',      label:'Rows (one bullet per line)',                                     type:'textarea', rows:4 },
+    { group:'CLOSING TAGLINE (italic copper line above the CTA)' },
+    { k:'tagline',          label:'Tagline',                                                        type:'textarea', rows:2 },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_label',        label:'Button text',                                                    type:'text' },
+    { k:'cta_href',         label:'Button link',                                                    type:'text' },
+  ],
+
+  // /installation \u2014 hero + intro note + seven steps + resource chips + CTA
+  installation: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'INTRO NOTE (small paragraph just under the hero)' },
+    { k:'intro_note',       label:'Intro note',                                                     type:'textarea', rows:3 },
+    { group:'STEP 01' },
+    { k:'step_1_title',     label:'Title',                                                          type:'text' },
+    { k:'step_1_description', label:'Description',                                                  type:'textarea', rows:3 },
+    { group:'STEP 02' },
+    { k:'step_2_title',     label:'Title',                                                          type:'text' },
+    { k:'step_2_description', label:'Description',                                                  type:'textarea', rows:3 },
+    { group:'STEP 03' },
+    { k:'step_3_title',     label:'Title',                                                          type:'text' },
+    { k:'step_3_description', label:'Description',                                                  type:'textarea', rows:3 },
+    { group:'STEP 04' },
+    { k:'step_4_title',     label:'Title',                                                          type:'text' },
+    { k:'step_4_description', label:'Description',                                                  type:'textarea', rows:3 },
+    { group:'STEP 05' },
+    { k:'step_5_title',     label:'Title',                                                          type:'text' },
+    { k:'step_5_description', label:'Description',                                                  type:'textarea', rows:3 },
+    { group:'STEP 06' },
+    { k:'step_6_title',     label:'Title',                                                          type:'text' },
+    { k:'step_6_description', label:'Description',                                                  type:'textarea', rows:3 },
+    { group:'STEP 07' },
+    { k:'step_7_title',     label:'Title',                                                          type:'text' },
+    { k:'step_7_description', label:'Description',                                                  type:'textarea', rows:3 },
+    { group:'RESOURCE CHIPS (two label + file rows; leave file blank for "Coming Soon")' },
+    { k:'res_1_label',      label:'Chip 1 \u2014 Label',                                            type:'text' },
+    { k:'res_1_href',       label:'Chip 1 \u2014 File path (blank = Coming Soon)',                  type:'text' },
+    { k:'res_2_label',      label:'Chip 2 \u2014 Label',                                            type:'text' },
+    { k:'res_2_href',       label:'Chip 2 \u2014 File path (blank = Coming Soon)',                  type:'text' },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_label',        label:'Button text',                                                    type:'text' },
+    { k:'cta_href',         label:'Button link',                                                    type:'text' },
+  ],
+
+  // /certification \u2014 hero + intro + per-card eyebrow overrides + CTA.
+  // The cards themselves (title, description, PDF, thumb, size, order) live
+  // under Downloads \u2192 Certification files.
+  certification: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'INTRO \u2014 What these documents show' },
+    { k:'intro_heading',    label:'Section heading',                                                type:'text' },
+    { k:'intro_body',       label:'Body paragraph (supports <strong> tags)',                        type:'textarea', rows:5 },
+    { group:'CARD EYEBROW LABELS (the small copper line above each card title). The 4 cards themselves \u2014 title, description, PDF, thumb, size, order \u2014 live under Downloads \u2192 Certification files.' },
+    { k:'eyebrow_ce',               label:'CE Certificate \u2014 eyebrow',          type:'text' },
+    { k:'eyebrow_fire',             label:'Fire Test Report \u2014 eyebrow',        type:'text' },
+    { k:'eyebrow_veneer_material',  label:'Material Test Report \u2014 eyebrow',    type:'text' },
+    { k:'eyebrow_voc',              label:'VOC Report \u2014 eyebrow',              type:'text' },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_body',         label:'CTA body',                                                       type:'textarea', rows:2 },
+    { k:'cta_label',        label:'Button text',                                                    type:'text' },
+    { k:'cta_href',         label:'Button link',                                                    type:'text' },
+  ],
+
+  // /manufacturing \u2014 hero + small intro note + six stage cards + CTA
+  manufacturing: [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                                              type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',                                            type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'INTRO NOTE (small paragraph just under the hero)' },
+    { k:'intro_note',       label:'Intro note',                                                     type:'textarea', rows:3 },
+    { group:'STAGE 01' },
+    { k:'stage_1_image',    label:'Image',                                                          type:'image' },
+    { k:'stage_1_image_alt',label:'Image alt text',                                                 type:'text' },
+    { k:'stage_1_title',    label:'Title',                                                          type:'text' },
+    { k:'stage_1_description', label:'Description',                                                 type:'textarea', rows:3 },
+    { group:'STAGE 02' },
+    { k:'stage_2_image',    label:'Image',                                                          type:'image' },
+    { k:'stage_2_image_alt',label:'Image alt text',                                                 type:'text' },
+    { k:'stage_2_title',    label:'Title',                                                          type:'text' },
+    { k:'stage_2_description', label:'Description',                                                 type:'textarea', rows:3 },
+    { group:'STAGE 03' },
+    { k:'stage_3_image',    label:'Image',                                                          type:'image' },
+    { k:'stage_3_image_alt',label:'Image alt text',                                                 type:'text' },
+    { k:'stage_3_title',    label:'Title',                                                          type:'text' },
+    { k:'stage_3_description', label:'Description',                                                 type:'textarea', rows:3 },
+    { group:'STAGE 04' },
+    { k:'stage_4_image',    label:'Image',                                                          type:'image' },
+    { k:'stage_4_image_alt',label:'Image alt text',                                                 type:'text' },
+    { k:'stage_4_title',    label:'Title',                                                          type:'text' },
+    { k:'stage_4_description', label:'Description',                                                 type:'textarea', rows:3 },
+    { group:'STAGE 05' },
+    { k:'stage_5_image',    label:'Image',                                                          type:'image' },
+    { k:'stage_5_image_alt',label:'Image alt text',                                                 type:'text' },
+    { k:'stage_5_title',    label:'Title',                                                          type:'text' },
+    { k:'stage_5_description', label:'Description',                                                 type:'textarea', rows:3 },
+    { group:'STAGE 06' },
+    { k:'stage_6_image',    label:'Image',                                                          type:'image' },
+    { k:'stage_6_image_alt',label:'Image alt text',                                                 type:'text' },
+    { k:'stage_6_title',    label:'Title',                                                          type:'text' },
+    { k:'stage_6_description', label:'Description',                                                 type:'textarea', rows:3 },
+    { group:'FINAL CTA' },
+    { k:'cta_eyebrow',      label:'CTA eyebrow',                                                    type:'text' },
+    { k:'cta_heading',      label:'CTA heading',                                                    type:'text' },
+    { k:'cta_1_label',      label:'Primary button \u2014 Label',                                    type:'text' },
+    { k:'cta_1_href',       label:'Primary button \u2014 Link',                                     type:'text' },
+    { k:'cta_2_label',      label:'Secondary button \u2014 Label',                                  type:'text' },
+    { k:'cta_2_href',       label:'Secondary button \u2014 Link',                                   type:'text' },
+  ],
+
   'products-list': [
     { group:'HERO BANNER' },
     { k:'hero_eyebrow',     label:'Eyebrow',                                                        type:'text' },
     { k:'hero_heading',     label:'Hero heading (H1)',                                              type:'text' },
     { k:'hero_subheading',  label:'Hero sub-heading',                                               type:'textarea', rows:3 },
+    { group:'NATURAL STONE CARD (left tile)' },
+    { k:'natural_card_label',       label:'Card title',                                             type:'text' },
+    { k:'natural_card_description', label:'Card description',                                       type:'textarea', rows:3 },
+    { k:'natural_card_cta',         label:'CTA label',                                              type:'text' },
+    { group:'POLY STONE CARD (right tile)' },
+    { k:'poly_card_label',          label:'Card title',                                             type:'text' },
+    { k:'poly_card_description',    label:'Card description',                                       type:'textarea', rows:3 },
+    { k:'poly_card_cta',            label:'CTA label',                                              type:'text' },
+  ],
+
+  // The /products/natural-stone and /products/poly-stone category landing
+  // pages. Hero banner (image + heading + description), three intro
+  // paragraphs below the hero, and four FAQ entries above the footer.
+  'category-natural-stone': [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                 type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',               type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                           type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                 type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                  type:'textarea', rows:3 },
+    { group:'INTRO BODY (3 paragraphs shown above the product grid)' },
+    { k:'intro_para_1',     label:'Paragraph 1',                       type:'textarea', rows:4 },
+    { k:'intro_para_2',     label:'Paragraph 2',                       type:'textarea', rows:4 },
+    { k:'intro_para_3',     label:'Paragraph 3',                       type:'textarea', rows:4 },
+    { group:'FAQ (shown below the product grid)' },
+    { k:'faq_1_q',          label:'FAQ 1 \u2014 Question',             type:'text' },
+    { k:'faq_1_a',          label:'FAQ 1 \u2014 Answer',               type:'textarea', rows:3 },
+    { k:'faq_2_q',          label:'FAQ 2 \u2014 Question',             type:'text' },
+    { k:'faq_2_a',          label:'FAQ 2 \u2014 Answer',               type:'textarea', rows:3 },
+    { k:'faq_3_q',          label:'FAQ 3 \u2014 Question',             type:'text' },
+    { k:'faq_3_a',          label:'FAQ 3 \u2014 Answer',               type:'textarea', rows:3 },
+    { k:'faq_4_q',          label:'FAQ 4 \u2014 Question',             type:'text' },
+    { k:'faq_4_a',          label:'FAQ 4 \u2014 Answer',               type:'textarea', rows:3 },
+  ],
+
+  // Same shape as the natural-stone page above \u2014 duplicated so each
+  // slug's defaults can differ.
+  'category-poly-stone': [
+    { group:'HERO BANNER' },
+    { k:'hero_image',       label:'Hero banner image',                 type:'image' },
+    { k:'hero_image_alt',   label:'Hero image alt text',               type:'text' },
+    { k:'hero_eyebrow',     label:'Eyebrow',                           type:'text' },
+    { k:'hero_heading',     label:'Hero heading (H1)',                 type:'text' },
+    { k:'hero_subheading',  label:'Hero sub-heading',                  type:'textarea', rows:3 },
+    { group:'INTRO BODY (3 paragraphs shown above the product grid)' },
+    { k:'intro_para_1',     label:'Paragraph 1',                       type:'textarea', rows:4 },
+    { k:'intro_para_2',     label:'Paragraph 2',                       type:'textarea', rows:4 },
+    { k:'intro_para_3',     label:'Paragraph 3',                       type:'textarea', rows:4 },
+    { group:'FAQ (shown below the product grid)' },
+    { k:'faq_1_q',          label:'FAQ 1 \u2014 Question',             type:'text' },
+    { k:'faq_1_a',          label:'FAQ 1 \u2014 Answer',               type:'textarea', rows:3 },
+    { k:'faq_2_q',          label:'FAQ 2 \u2014 Question',             type:'text' },
+    { k:'faq_2_a',          label:'FAQ 2 \u2014 Answer',               type:'textarea', rows:3 },
+    { k:'faq_3_q',          label:'FAQ 3 \u2014 Question',             type:'text' },
+    { k:'faq_3_a',          label:'FAQ 3 \u2014 Answer',               type:'textarea', rows:3 },
+    { k:'faq_4_q',          label:'FAQ 4 \u2014 Question',             type:'text' },
+    { k:'faq_4_a',          label:'FAQ 4 \u2014 Answer',               type:'textarea', rows:3 },
   ],
 
   privacy: [
@@ -818,6 +1141,7 @@ async function renderPageEditor(main, slug) {
     'manufacturing', 'backing', 'packing', 'installation', 'certification',
     'about', 'about-the-product', 'about-why-stoneart', 'about-technical-data',
     'catalogue', 'projects', 'blog', 'products-list',
+    'category-natural-stone', 'category-poly-stone',
     'privacy', 'terms',
     'exporter', 'manufacturer', 'price',
   ]);
@@ -1026,6 +1350,110 @@ async function renderAttributeManager(main, spec) {
     listCard.appendChild(table);
   }
   main.appendChild(listCard);
+}
+
+async function renderDownloadsManager(main, spec) {
+  main.innerHTML = '<p class="text-stone-500 text-[13px]">Loading\u2026</p>';
+  const r = await api('/api/downloads?group=' + encodeURIComponent(spec.group));
+  if (!r.ok) { main.innerHTML = '<p style="color:#b53d2b">Could not load.</p>'; return; }
+  const { rows } = await r.json();
+
+  main.innerHTML = '';
+  main.appendChild(el('div', { class:'mb-6' }, [
+    el('h2', { class:'font-display text-[26px]' }, spec.title),
+    el('p', { class:'text-stone-500 text-[13px] mt-1 max-w-3xl' }, spec.intro),
+    el('p', { class:'text-stone-500 text-[12px] mt-2' }, 'Shown on panelart.in' + spec.publicPath + ' \u2014 in the order listed below. Changes go live on the next Publish.'),
+  ]));
+
+  // Add row
+  const addCard = el('div', { class:'card p-5 mb-5' });
+  addCard.appendChild(el('h3', { class:'text-[13px] font-semibold uppercase tracking-[0.08em] mb-3', style:'color:var(--ember)' }, 'Add new file'));
+  const grid = el('div', { class:'grid grid-cols-1 md:grid-cols-2 gap-3' });
+  const nLabel = el('input', { type:'text',  class:'input', placeholder:'Title, e.g. "Natural Stone Veneer Catalogue"' });
+  const nSize  = el('input', { type:'text',  class:'input', placeholder:'Size label, e.g. "7.7 MB"' });
+  const nFile  = el('input', { type:'text',  class:'input md:col-span-2', placeholder:'PDF path, e.g. /downloads/my-catalogue.pdf' });
+  const nThumb = el('input', { type:'text',  class:'input md:col-span-2', placeholder:'Thumbnail path (optional), e.g. /downloads/my-catalogue-thumb.webp' });
+  const nDesc  = el('textarea', { class:'input md:col-span-2', rows:'2', placeholder:'Short description shown under the title on the card' });
+  grid.appendChild(nLabel); grid.appendChild(nSize); grid.appendChild(nFile); grid.appendChild(nThumb); grid.appendChild(nDesc);
+  addCard.appendChild(grid);
+  const addBtn = el('button', { class:'btn btn-primary mt-3' }, 'Add file');
+  addBtn.addEventListener('click', async () => {
+    const label = nLabel.value.trim(); const file_url = nFile.value.trim();
+    if (!label) { toast('Title is required.', 'error'); return; }
+    if (!file_url) { toast('PDF path is required.', 'error'); return; }
+    addBtn.textContent = 'Adding\u2026'; addBtn.disabled = true;
+    const r2 = await api('/api/downloads', { method:'POST', body: JSON.stringify({
+      group_key: spec.group, label, file_url,
+      thumb_url: nThumb.value.trim(), size_label: nSize.value.trim(), description: nDesc.value,
+    }) });
+    addBtn.textContent = 'Add file'; addBtn.disabled = false;
+    if (r2.ok) { renderDownloadsManager(main, spec); }
+    else { const err = await r2.json().catch(() => ({})); toast('Could not add' + (err?.error ? ': ' + err.error : ''), 'error'); }
+  });
+  addCard.appendChild(addBtn);
+  main.appendChild(addCard);
+
+  if (rows.length === 0) {
+    main.appendChild(el('p', { class:'text-stone-500 text-[13px] mt-4' }, 'No files yet. Add one above.'));
+    return;
+  }
+
+  // List — one card per row with inline edit fields + up/down + delete
+  const listWrap = el('div', { class:'space-y-4' });
+  for (let i = 0; i < rows.length; i++) {
+    const d = rows[i];
+    const card = el('div', { class:'card p-5' });
+    card.appendChild(el('p', { class:'text-[11px] font-semibold uppercase tracking-[0.08em] mb-3', style:'color:var(--stone-500)' }, (i + 1) + ' of ' + rows.length + ' \u2014 slug: ' + d.slug));
+    const g = el('div', { class:'grid grid-cols-1 md:grid-cols-2 gap-3' });
+    const eLabel = el('input', { type:'text', class:'input', value: d.label });
+    const eSize  = el('input', { type:'text', class:'input', value: d.size_label, placeholder:'Size, e.g. "7.7 MB"' });
+    const eFile  = el('input', { type:'text', class:'input md:col-span-2', value: d.file_url, placeholder:'/downloads/file.pdf' });
+    const eThumb = el('input', { type:'text', class:'input md:col-span-2', value: d.thumb_url, placeholder:'/downloads/file-thumb.webp (optional)' });
+    const eDesc  = el('textarea', { class:'input md:col-span-2', rows:'3' }, d.description);
+    g.appendChild(withLabel('Title',       eLabel));
+    g.appendChild(withLabel('Size label',  eSize));
+    g.appendChild(withLabel('PDF path',    eFile));
+    g.appendChild(withLabel('Thumb path',  eThumb));
+    g.appendChild(withLabel('Description', eDesc));
+    card.appendChild(g);
+
+    const saveBtn = el('button', { class:'btn btn-primary' }, 'Save');
+    const delBtn  = el('button', { class:'btn', style:'color:#b53d2b' }, 'Delete');
+    const upBtn   = el('button', { class:'btn btn-secondary', style: i === 0 ? 'opacity:.4;pointer-events:none' : '' }, '\u2191 Up');
+    const downBtn = el('button', { class:'btn btn-secondary', style: i === rows.length - 1 ? 'opacity:.4;pointer-events:none' : '' }, '\u2193 Down');
+
+    saveBtn.addEventListener('click', async () => {
+      saveBtn.textContent = 'Saving\u2026'; saveBtn.disabled = true;
+      const r2 = await api('/api/downloads/' + d.id, { method:'PATCH', body: JSON.stringify({
+        label: eLabel.value.trim(), size_label: eSize.value.trim(), file_url: eFile.value.trim(),
+        thumb_url: eThumb.value.trim(), description: eDesc.value,
+      }) });
+      saveBtn.textContent = 'Save'; saveBtn.disabled = false;
+      if (r2.ok) toast('Saved.'); else toast('Save failed', 'error');
+    });
+    delBtn.addEventListener('click', async () => {
+      if (!confirm('Delete "' + d.label + '"? It will stop showing on the live site after the next Publish.')) return;
+      const r2 = await api('/api/downloads/' + d.id, { method:'DELETE' });
+      if (r2.ok) renderDownloadsManager(main, spec); else toast('Delete failed', 'error');
+    });
+    const reorder = async (newRows) => {
+      const r2 = await api('/api/downloads/reorder', { method:'POST', body: JSON.stringify({ ids: newRows.map(x => x.id) }) });
+      if (r2.ok) renderDownloadsManager(main, spec); else toast('Reorder failed', 'error');
+    };
+    upBtn.addEventListener('click',   () => { const n = [...rows]; [n[i-1], n[i]] = [n[i], n[i-1]]; reorder(n); });
+    downBtn.addEventListener('click', () => { const n = [...rows]; [n[i+1], n[i]] = [n[i], n[i+1]]; reorder(n); });
+
+    card.appendChild(el('div', { class:'flex flex-wrap gap-2 mt-4' }, [saveBtn, upBtn, downBtn, el('div', { style:'flex:1' }), delBtn]));
+    listWrap.appendChild(card);
+  }
+  main.appendChild(listWrap);
+}
+
+function withLabel(label, input) {
+  const wrap = el('label', { class:'block' });
+  wrap.appendChild(el('span', { class:'label' }, label.toUpperCase()));
+  wrap.appendChild(input);
+  return wrap;
 }
 
 function renderComingSoon(main, tabId) {

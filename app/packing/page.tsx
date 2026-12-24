@@ -15,34 +15,21 @@ export const metadata: Metadata = {
   alternates: { canonical: "/packing" },
 };
 
-const specs = [
-  {
-    title: "Sheet Sizes",
-    icon: SheetIcon,
-    rows: ["610 × 1220 mm (2×4 ft)", "1220 × 2440 mm (4×8 ft)"],
-  },
-  {
-    title: "Crating",
-    icon: CrateIcon,
-    rows: [
-      "610 × 1200 mm — 20–25 sheets per carton, heavy-duty PP covering then on pallets.",
-      "1200 × 2400 mm — 150 sheets per wooden box.",
-    ],
-  },
-  {
-    title: "Weight",
-    icon: WeightIcon,
-    rows: [
-      "610 × 1220 mm (≈1.2 kg each) — 20–25 sheets per carton. Carton weight approx 400–525 kg.",
-      "1220 × 2400 mm (≈9.6 kg each) — box weight approx 1,100–1,250 kg.",
-    ],
-  },
-  {
-    title: "Shipping",
-    icon: ShippingIcon,
-    rows: ["Designed for safe export worldwide."],
-  },
+const DEFAULT_SPECS = [
+  { title: "Sheet Sizes", icon: SheetIcon,    rows: ["610 × 1220 mm (2×4 ft)", "1220 × 2440 mm (4×8 ft)"] },
+  { title: "Crating",     icon: CrateIcon,    rows: ["610 × 1200 mm \u2014 20\u201325 sheets per carton, heavy-duty PP covering then on pallets.", "1200 × 2400 mm \u2014 150 sheets per wooden box."] },
+  { title: "Weight",      icon: WeightIcon,   rows: ["610 × 1220 mm (\u22481.2 kg each) \u2014 20\u201325 sheets per carton. Carton weight approx 400\u2013525 kg.", "1220 × 2400 mm (\u22489.6 kg each) \u2014 box weight approx 1,100\u20131,250 kg."] },
+  { title: "Shipping",    icon: ShippingIcon, rows: ["Designed for safe export worldwide."] },
 ];
+const specs = DEFAULT_SPECS.map((s, i) => {
+  const n = i + 1;
+  const rowsOverride = str(page, `spec_${n}_rows`, "").split(/\r?\n/).map((r) => r.trim()).filter(Boolean);
+  return {
+    title: str(page, `spec_${n}_title`, s.title),
+    icon: s.icon,
+    rows: rowsOverride.length ? rowsOverride : s.rows,
+  };
+});
 
 export default function PackingPage() {
   return (
@@ -62,8 +49,8 @@ export default function PackingPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <Reveal>
               <img
-                src="/images/site/packing/pallets.webp"
-                alt="Stoneart sheets strapped into pallets, ready for export"
+                src={str(page, "photo_1_image", "/images/site/packing/pallets.webp")}
+                alt={str(page, "photo_1_image_alt", "Stoneart sheets strapped into pallets, ready for export")}
                 loading="lazy"
                 decoding="async"
                 width={1400}
@@ -73,8 +60,8 @@ export default function PackingPage() {
             </Reveal>
             <Reveal delay={2}>
               <img
-                src="/images/site/packing/wrapped-stacks.webp"
-                alt="Stoneart sheets individually wrapped and stacked in cartons"
+                src={str(page, "photo_2_image", "/images/site/packing/wrapped-stacks.webp")}
+                alt={str(page, "photo_2_image_alt", "Stoneart sheets individually wrapped and stacked in cartons")}
                 loading="lazy"
                 decoding="async"
                 width={1400}
@@ -96,7 +83,7 @@ export default function PackingPage() {
             />
             {specs.map((spec, i) => (
               <Reveal
-                key={spec.title}
+                key={i}
                 as="li"
                 delay={((i % 4) + 1) as 1 | 2 | 3 | 4}
                 className="relative flex items-start gap-6 pl-8"
@@ -113,8 +100,8 @@ export default function PackingPage() {
                 <div className="flex-1">
                   <h3 className="font-display text-[20px] text-ember">{spec.title}</h3>
                   <div className="mt-2 space-y-1.5">
-                    {spec.rows.map((row) => (
-                      <p key={row} className="text-[15px] leading-relaxed text-stone-700">
+                    {spec.rows.map((row, j) => (
+                      <p key={j} className="text-[15px] leading-relaxed text-stone-700">
                         {row}
                       </p>
                     ))}
@@ -130,16 +117,16 @@ export default function PackingPage() {
       <section className="pb-16">
         <Container wide className="max-w-3xl text-center">
           <p className="font-display text-[clamp(22px,3vw,30px)] italic leading-snug text-ember">
-            Engineered for safe transport, anywhere in the world.
+            {str(page, "tagline", "Engineered for safe transport, anywhere in the world.")}
           </p>
         </Container>
       </section>
 
       <CTASection
-        eyebrow="Next"
-        title="Ready to plan an installation?"
+        eyebrow={str(page, "cta_eyebrow", "Next")}
+        title={str(page, "cta_heading", "Ready to plan an installation?")}
         tone="graphite"
-        actions={[{ label: "Installation Guidance", href: "/installation" }]}
+        actions={[{ label: str(page, "cta_label", "Installation Guidance"), href: str(page, "cta_href", "/installation") }]}
       />
     </>
   );

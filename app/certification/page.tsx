@@ -24,11 +24,20 @@ const breadcrumbItems = [
   { label: "Certification" },
 ];
 
-const ISSUERS: Record<string, string> = {
-  "ce-certificate": "European Conformity",
-  "fire-test-report": "Independent Fire Test Laboratory",
+// Slug → DB field key used for the eyebrow override. Keeps the 4 known cards
+// mappable to admin fields; a brand-new card the user adds in Downloads just
+// shows no eyebrow until a slug is wired in here.
+const EYEBROW_FIELD: Record<string, string> = {
+  "ce-certificate":           "eyebrow_ce",
+  "fire-test-report":         "eyebrow_fire",
+  "veneer-sheet-test-report": "eyebrow_veneer_material",
+  "voc-emission-report":      "eyebrow_voc",
+};
+const EYEBROW_DEFAULT: Record<string, string> = {
+  "ce-certificate":           "European Conformity",
+  "fire-test-report":         "Independent Fire Test Laboratory",
   "veneer-sheet-test-report": "Independent Materials Test Laboratory",
-  "voc-emission-report": "Independent Environmental Test Laboratory",
+  "voc-emission-report":      "Independent Environmental Test Laboratory",
 };
 
 export default function CertificationPage() {
@@ -49,14 +58,19 @@ export default function CertificationPage() {
       <section className="py-20 md:py-28">
         <Container wide className="max-w-3xl">
           <Reveal>
-            <h2 className="font-display text-[26px] text-stone-900">What these documents show</h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-stone-600">
-              Specifiers, architects and clients often ask for third-party documentation before
-              approving a material. Stoneart publishes the certifications and test reports issued
-              to Panelart Decor Pvt Ltd below. Each document is optimised for fast on-screen
-              viewing. Click <strong>View</strong> to open the PDF in a popup, or
-              <strong> Download</strong> to save a copy after a short form.
-            </p>
+            <h2 className="font-display text-[26px] text-stone-900">
+              {str(page, "intro_heading", "What these documents show")}
+            </h2>
+            <p
+              className="mt-4 text-[15px] leading-relaxed text-stone-600"
+              dangerouslySetInnerHTML={{
+                __html: str(
+                  page,
+                  "intro_body",
+                  "Specifiers, architects and clients often ask for third-party documentation before approving a material. Stoneart publishes the certifications and test reports issued to Panelart Decor Pvt Ltd below. Each document is optimised for fast on-screen viewing. Click <strong>View</strong> to open the PDF in a popup, or <strong>Download</strong> to save a copy after a short form.",
+                ),
+              }}
+            />
           </Reveal>
         </Container>
       </section>
@@ -64,26 +78,30 @@ export default function CertificationPage() {
       <section className="bg-stone-100 py-20 md:py-24">
         <Container wide>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {files.map((f, i) => (
-              <Reveal key={f.slug} delay={((i % 4) + 1) as 1 | 2 | 3 | 4}>
-                <DownloadCard
-                  file={f}
-                  eyebrow={ISSUERS[f.slug]}
-                  source="download:certification"
-                  compact
-                />
-              </Reveal>
-            ))}
+            {files.map((f, i) => {
+              const fieldKey = EYEBROW_FIELD[f.slug];
+              const eyebrow = fieldKey ? str(page, fieldKey, EYEBROW_DEFAULT[f.slug] || "") : undefined;
+              return (
+                <Reveal key={f.slug} delay={((i % 4) + 1) as 1 | 2 | 3 | 4}>
+                  <DownloadCard
+                    file={f}
+                    eyebrow={eyebrow}
+                    source="download:certification"
+                    compact
+                  />
+                </Reveal>
+              );
+            })}
           </div>
         </Container>
       </section>
 
       <CTASection
-        eyebrow="Need Something Specific?"
-        title="Looking for additional documentation?"
-        description="Request additional test reports, material declarations or specifier samples for your project."
+        eyebrow={str(page, "cta_eyebrow", "Need Something Specific?")}
+        title={str(page, "cta_heading", "Looking for additional documentation?")}
+        description={str(page, "cta_body", "Request additional test reports, material declarations or specifier samples for your project.")}
         tone="slate"
-        actions={[{ label: "Contact Us", href: "/contact" }]}
+        actions={[{ label: str(page, "cta_label", "Contact Us"), href: str(page, "cta_href", "/contact") }]}
       />
     </>
   );
