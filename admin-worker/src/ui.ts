@@ -255,6 +255,9 @@ const NAV_TREE = [
   { id:'projects_group', label:'Projects', icon:'\u25A3', children: [
     { id:'projects/list',           label:'Project cards' },
   ]},
+  { id:'blog_group', label:'Blog', icon:'\u25A4', children: [
+    { id:'blog/posts',              label:'Blog posts' },
+  ]},
 ];
 
 const STATE = {
@@ -454,6 +457,7 @@ async function renderTab() {
   if (downloadMap[t]) return renderDownloadsManager(main, downloadMap[t]);
 
   if (t === 'projects/list') return renderProjectsManager(main);
+  if (t === 'blog/posts')    return renderBlogManager(main);
 
   // Everything else → coming-next placeholder with a clear "tell Claude" nudge.
   return renderComingSoon(main, t);
@@ -1671,6 +1675,179 @@ function buildProjectEditForm(p, images, onSaved) {
   wrap.appendChild(el('div', { class:'flex justify-end' }, [saveBtn]));
 
   return wrap;
+}
+
+// ═════════════════════════════════════════════════
+// BLOG MANAGER
+// Shown on panelart.in/blog (listing + each /blog/{slug} detail page).
+// Add / edit / archive posts; body is markdown.
+// ═════════════════════════════════════════════════
+const BLOG_CATEGORIES = ['Applications','Care','Installation','Specification','Materials','Design','Sustainability'];
+
+async function renderBlogManager(main) {
+  main.innerHTML = '<p class="text-stone-500 text-[13px]">Loading\u2026</p>';
+  const r = await api('/api/posts');
+  if (!r.ok) { main.innerHTML = '<p style="color:#b53d2b">Could not load.</p>'; return; }
+  const { rows } = await r.json();
+
+  main.innerHTML = '';
+  main.appendChild(el('div', { class:'mb-6' }, [
+    el('h2', { class:'font-display text-[26px]' }, 'Blog posts'),
+    el('p', { class:'text-stone-500 text-[13px] mt-1 max-w-3xl' }, 'The articles shown on panelart.in/blog (and each /blog/{slug} detail page). Each post has a title, slug, category, image, markdown body and SEO. Changes go live on the next Publish.'),
+  ]));
+
+  // Add
+  const addCard = el('div', { class:'card p-5 mb-5' });
+  addCard.appendChild(el('h3', { class:'text-[13px] font-semibold uppercase tracking-[0.08em] mb-3', style:'color:var(--ember)' }, 'Add new post'));
+  const addGrid = el('div', { class:'grid grid-cols-1 md:grid-cols-2 gap-3' });
+  const aTitle = el('input', { type:'text', class:'input', placeholder:'Title, e.g. "How to Care for Stone Veneer"' });
+  const aSlug  = el('input', { type:'text', class:'input', placeholder:'URL slug, e.g. "how-to-care-for-stone-veneer"' });
+  const aCat   = el('select', { class:'input' });
+  BLOG_CATEGORIES.forEach(c => aCat.appendChild(el('option', { value: c }, c)));
+  const aDate  = el('input', { type:'date', class:'input', value: new Date().toISOString().slice(0,10) });
+  addGrid.appendChild(withLabel('Title', aTitle));
+  addGrid.appendChild(withLabel('Slug',  aSlug));
+  addGrid.appendChild(withLabel('Category', aCat));
+  addGrid.appendChild(withLabel('Publish date', aDate));
+  addCard.appendChild(addGrid);
+  const addBtn = el('button', { class:'btn btn-primary mt-3' }, 'Add post');
+  addBtn.addEventListener('click', async () => {
+    const title = aTitle.value.trim();
+    let slug = aSlug.value.trim();
+    if (!title) { toast('Title is required.', 'error'); return; }
+    if (!slug) slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    addBtn.textContent = 'Adding\u2026'; addBtn.disabled = true;
+    const r2 = await api('/api/posts', { method:'POST', body: JSON.stringify({
+      title, slug, category: aCat.value, date: aDate.value,
+      description: '', body: '# ' + title + '\\n\\nStart writing here.',
+    }) });
+    addBtn.textContent = 'Add post'; addBtn.disabled = false;
+    if (r2.ok) { renderBlogManager(main); }
+    else { const err = await r2.json().catch(() => ({})); toast('Could not add' + (err?.error ? ': ' + err.error : ''), 'error'); }
+  });
+  addCard.appendChild(addBtn);
+  main.appendChild(addCard);
+
+  if (rows.length === 0) {
+    main.appendChild(el('p', { class:'text-stone-500 text-[13px] mt-4' }, 'No posts yet. Add one above.'));
+    return;
+  }
+
+  // Table of posts
+  const listCard = el('div', { class:'card' });
+  const table = el('table', { class:'w-full text-[14px]' });
+  table.innerHTML = '<thead class="bg-stone-50 text-[11px] font-semibold uppercase tracking-[0.08em]" style="color:var(--stone-500)">' +
+    '<tr><th class="text-left px-4 py-3">Post</th><th class="text-left px-4 py-3">Category</th><th class="text-left px-4 py-3">Date</th><th class="text-left px-4 py-3"></th></tr></thead>';
+  const tbody = el('tbody');
+  for (const p of rows) {
+    const tr = el('tr', { class:'row-click', 'data-id': p.id });
+    const dateStr = typeof p.date === 'string' ? p.date.slice(0, 10) : '';
+    tr.innerHTML = '<td class="px-4 py-3 border-t border-stone-100"><div class="font-semibold">' + esc(p.title) + '</div><div class="text-[12px] text-stone-500">slug: /blog/' + esc(p.slug) + (p.published === false ? ' \u00B7 <span style="color:#b53d2b">unpublished</span>' : '') + '</div></td>' +
+      '<td class="px-4 py-3 border-t border-stone-100">' + esc(p.category) + '</td>' +
+      '<td class="px-4 py-3 border-t border-stone-100 text-[13px]">' + esc(dateStr) + '</td>' +
+      '<td class="px-4 py-3 border-t border-stone-100 text-right"><span class="text-[12px]" style="color:var(--ember)">Edit \u2192</span></td>';
+    tr.addEventListener('click', () => openPostInline(p.id, main));
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  listCard.appendChild(table);
+  main.appendChild(listCard);
+}
+
+async function openPostInline(postId, main) {
+  main.innerHTML = '<p class="text-stone-500 text-[13px]">Loading\u2026</p>';
+  const r = await api('/api/posts/' + postId);
+  if (!r.ok) { main.innerHTML = '<p style="color:#b53d2b">Could not load post.</p>'; return; }
+  const { row } = await r.json();
+
+  main.innerHTML = '';
+  const back = el('button', { class:'btn btn-ghost mb-4' }, '\u2190 Back to all posts');
+  back.addEventListener('click', () => renderBlogManager(main));
+  main.appendChild(back);
+
+  main.appendChild(el('h2', { class:'font-display text-[24px] mb-1' }, row.title));
+  main.appendChild(el('p', { class:'text-[12px] text-stone-500 mb-5' }, 'Will show on panelart.in/blog/' + row.slug));
+
+  const p = {
+    slug: row.slug, title: row.title,
+    description: row.description || '', body: row.body || '',
+    date: typeof row.date === 'string' ? row.date.slice(0,10) : '',
+    updated: row.updated ? (typeof row.updated === 'string' ? row.updated.slice(0,10) : '') : '',
+    category: row.category, image: row.image || '', image_alt: row.image_alt || '',
+    meta_title: row.meta_title || '', meta_description: row.meta_description || '',
+    sort_order: row.sort_order || 100, published: row.published !== false,
+  };
+
+  const grid = el('div', { class:'grid grid-cols-1 md:grid-cols-2 gap-3 mb-5' });
+  const eTitle = el('input', { type:'text', class:'input', value: p.title });
+  const eSlug  = el('input', { type:'text', class:'input', value: p.slug });
+  const eDate  = el('input', { type:'date', class:'input', value: p.date });
+  const eUpd   = el('input', { type:'date', class:'input', value: p.updated, placeholder:'Optional — last updated' });
+  const eCat   = el('select', { class:'input' });
+  BLOG_CATEGORIES.concat([p.category]).filter((v,i,a) => a.indexOf(v) === i).forEach(c => {
+    const o = el('option', { value: c }, c); if (p.category === c) o.setAttribute('selected','selected'); eCat.appendChild(o);
+  });
+  const eImg   = el('input', { type:'text', class:'input md:col-span-2', value: p.image, placeholder:'Hero image URL, e.g. /images/blog/hero-care.webp' });
+  const eAlt   = el('input', { type:'text', class:'input md:col-span-2', value: p.image_alt, placeholder:'Hero image alt text' });
+  const eDesc  = el('textarea', { class:'input md:col-span-2', rows:'2' }, p.description);
+  const ePub   = el('label', { class:'flex items-center gap-2 text-[13px]' });
+  const cb     = el('input', { type:'checkbox' }); if (p.published) cb.setAttribute('checked','checked');
+  ePub.appendChild(cb); ePub.appendChild(document.createTextNode(' Published (visible on live site)'));
+
+  grid.appendChild(withLabel('Title', eTitle));
+  grid.appendChild(withLabel('URL slug', eSlug));
+  grid.appendChild(withLabel('Publish date', eDate));
+  grid.appendChild(withLabel('Last updated (optional)', eUpd));
+  grid.appendChild(withLabel('Category', eCat));
+  grid.appendChild(el('div', { class:'flex items-end' }, [ePub]));
+  grid.appendChild(withLabel('Hero image URL', eImg));
+  grid.appendChild(withLabel('Hero image alt text', eAlt));
+  grid.appendChild(withLabel('Short description (shown on blog cards)', eDesc));
+  main.appendChild(grid);
+
+  // Markdown body
+  main.appendChild(el('p', { class:'text-[12px] font-semibold uppercase tracking-[0.08em] mb-1', style:'color:var(--stone-500)' }, 'POST BODY (MARKDOWN)'));
+  main.appendChild(el('p', { class:'text-[12px] text-stone-500 mb-2' }, 'Use Markdown headings (## Heading), **bold**, [link text](https://…) and - bullets. An H2 named "Common questions" (or similar) gets picked up as FAQ schema.'));
+  const eBody = el('textarea', { class:'input w-full', rows:'24', style:'font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px;' }, p.body);
+  main.appendChild(eBody);
+
+  // SEO
+  const seoGrid = el('div', { class:'grid grid-cols-1 md:grid-cols-2 gap-3' });
+  const eMT = el('input', { type:'text', class:'input md:col-span-2', value: p.meta_title, maxlength:'70', placeholder:'SEO title (optional, defaults to post title)' });
+  const eMD = el('textarea', { class:'input md:col-span-2', rows:'2' }, p.meta_description);
+  seoGrid.appendChild(withLabel('Meta title (SEO)', eMT));
+  seoGrid.appendChild(withLabel('Meta description (SEO)', eMD));
+  main.appendChild(el('details', { class:'card p-4 mt-5' }, [
+    el('summary', { class:'cursor-pointer text-[13px] font-semibold uppercase tracking-[0.08em]', style:'color:var(--stone-500)' }, 'SEO (meta title + description)'),
+    el('div', { class:'mt-3' }, [seoGrid]),
+  ]));
+
+  // Save / archive
+  const saveBtn = el('button', { class:'btn btn-primary' }, 'Save');
+  const archiveBtn = el('button', { class:'btn', style:'color:#b53d2b' }, 'Archive post');
+  saveBtn.addEventListener('click', async () => {
+    const title = eTitle.value.trim(); const slug = eSlug.value.trim(); const date = eDate.value.trim();
+    if (!title || !slug || !date) { toast('Title, slug and date are required.', 'error'); return; }
+    saveBtn.textContent = 'Saving\u2026'; saveBtn.disabled = true;
+    const payload = {
+      title, slug, date, category: eCat.value,
+      updated: eUpd.value.trim() || null,
+      image: eImg.value.trim(), image_alt: eAlt.value.trim(),
+      description: eDesc.value, body: eBody.value,
+      meta_title: eMT.value.trim(), meta_description: eMD.value.trim(),
+      published: cb.checked,
+      sort_order: p.sort_order,
+    };
+    const r2 = await api('/api/posts/' + postId, { method:'PATCH', body: JSON.stringify(payload) });
+    saveBtn.textContent = 'Save'; saveBtn.disabled = false;
+    if (r2.ok) toast('Saved.'); else { const err = await r2.json().catch(() => ({})); toast('Save failed' + (err?.error ? ': ' + err.error : ''), 'error'); }
+  });
+  archiveBtn.addEventListener('click', async () => {
+    if (!confirm('Archive post "' + p.title + '"? It will stop showing on the live site after the next Publish.')) return;
+    const r2 = await api('/api/posts/' + postId, { method:'DELETE' });
+    if (r2.ok) renderBlogManager(main); else toast('Archive failed', 'error');
+  });
+  main.appendChild(el('div', { class:'flex gap-2 mt-5' }, [saveBtn, el('div', { style:'flex:1' }), archiveBtn]));
 }
 
 function withLabel(label, input) {

@@ -18,20 +18,22 @@ export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promis
   const { slug } = await props.params;
   const post = getPostBySlug(slug);
   if (!post) return {};
+  const metaTitle = post.metaTitle || post.title;
+  const metaDesc = post.metaDescription || post.description;
   return {
-    title: post.title,
-    description: post.description,
+    title: metaTitle,
+    description: metaDesc,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
-      title: post.title,
-      description: post.description,
+      title: metaTitle,
+      description: metaDesc,
       siteName: "Stoneart",
       type: "article",
       publishedTime: post.date,
       modifiedTime: post.updated ?? post.date,
       images: [{ url: post.image, alt: post.imageAlt }],
     },
-    twitter: { card: "summary_large_image", title: post.title, description: post.description },
+    twitter: { card: "summary_large_image", title: metaTitle, description: metaDesc },
   };
 }
 

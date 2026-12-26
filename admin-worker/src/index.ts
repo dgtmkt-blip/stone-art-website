@@ -152,6 +152,17 @@ async function route(request: Request, env: Env): Promise<Response> {
     const projectGallery = /^\/api\/projects\/([a-f0-9-]{36})\/gallery$/.exec(path);
     if (projectGallery && method === "PUT") return setProjectGallery(request, env, projectGallery[1]);
 
+    // Blog posts (phase 12)
+    if (path === "/api/posts" && method === "GET")  return listPostsAdmin(env, url);
+    if (path === "/api/posts" && method === "POST") return createPostAdmin(request, env);
+    const postRow = /^\/api\/posts\/([a-f0-9-]{36})$/.exec(path);
+    if (postRow) {
+      const id = postRow[1];
+      if (method === "GET")    return getPostAdmin(env, id);
+      if (method === "PATCH")  return updatePostAdmin(request, env, id);
+      if (method === "DELETE") return archivePostAdmin(env, id);
+    }
+
     // Media (phase 2)
     if (path === "/api/media" && method === "GET")  return listMedia(env, url);
     if (path === "/api/media" && method === "POST") return uploadMedia(request, env);
@@ -1090,6 +1101,127 @@ function coerceProjectDraft(body: Record<string, unknown>): { ok: true; v: Proje
       sort_order:      Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : 100,
       meta_title:       capAt(s(body.meta_title) || s((body as { metaTitle?: unknown }).metaTitle), 70),
       meta_description: capAt(s(body.meta_description) || s((body as { metaDescription?: unknown }).metaDescription), 320),
+    },
+  };
+}
+
+// ────────────────────────────────────────────────────────────────
+// Blog posts (phase 12)
+// ────────────────────────────────────────────────────────────────
+
+async function listPostsAdmin(env: Env, url: URL): Promise<Response> {
+  const sql = neon(env.DATABASE_URL);
+  const includeArchived = url.searchParams.get("includeArchived") === "1";
+  const category = url.searchParams.get("category");
+  const rows = await sql`
+    SELECT id, slug, title, description, date, updated, category, image, image_alt,
+           published, sort_order, archived_at, updated_at
+    FROM blog_posts
+    WHERE (${includeArchived}::boolean OR archived_at IS NULL)
+      AND (${category}::text IS NULL OR category = ${category})
+    ORDER BY date DESC, sort_order ASC
+  `;
+  return jsonOk({ rows });
+}
+
+async function getPostAdmin(env: Env, id: string): Promise<Response> {
+  const sql = neon(env.DATABASE_URL);
+  const rows = await sql`SELECT * FROM blog_posts WHERE id = ${id}`;
+  if (!rows.length) return jsonErr(404, "not_found");
+  return jsonOk({ row: rows[0] });
+}
+
+async function createPostAdmin(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request);
+  if (!body) return jsonErr(400, "invalid_json");
+  const draft = coercePostDraft(body);
+  if (!draft.ok) return jsonErr(400, draft.error);
+  const sql = neon(env.DATABASE_URL);
+  const dup = await sql`SELECT id FROM blog_posts WHERE slug = ${draft.v.slug}`;
+  if (dup.length) return jsonErr(409, "slug_in_use");
+  const [row] = await sql`
+    INSERT INTO blog_posts (
+      slug, title, description, body, date, updated, category,
+      image, image_alt, meta_title, meta_description, sort_order, published
+    ) VALUES (
+      ${draft.v.slug}, ${draft.v.title}, ${draft.v.description}, ${draft.v.body},
+      ${draft.v.date}, ${draft.v.updated}, ${draft.v.category},
+      ${draft.v.image}, ${draft.v.image_alt},
+      ${draft.v.meta_title}, ${draft.v.meta_description},
+      ${draft.v.sort_order}, ${draft.v.published}
+    )
+    RETURNING id
+  `;
+  return jsonOk({ id: row.id });
+}
+
+async function updatePostAdmin(request: Request, env: Env, id: string): Promise<Response> {
+  const body = await readJson(request);
+  if (!body) return jsonErr(400, "invalid_json");
+  const draft = coercePostDraft(body);
+  if (!draft.ok) return jsonErr(400, draft.error);
+  const sql = neon(env.DATABASE_URL);
+  const rows = await sql`
+    UPDATE blog_posts SET
+      slug             = ${draft.v.slug},
+      title            = ${draft.v.title},
+      description      = ${draft.v.description},
+      body             = ${draft.v.body},
+      date             = ${draft.v.date},
+      updated          = ${draft.v.updated},
+      category         = ${draft.v.category},
+      image            = ${draft.v.image},
+      image_alt        = ${draft.v.image_alt},
+      meta_title       = ${draft.v.meta_title},
+      meta_description = ${draft.v.meta_description},
+      sort_order       = ${draft.v.sort_order},
+      published        = ${draft.v.published},
+      updated_at       = now()
+    WHERE id = ${id}
+    RETURNING id
+  `;
+  if (!rows.length) return jsonErr(404, "not_found");
+  return jsonOk({ id });
+}
+
+async function archivePostAdmin(env: Env, id: string): Promise<Response> {
+  const sql = neon(env.DATABASE_URL);
+  const rows = await sql`UPDATE blog_posts SET archived_at = now(), updated_at = now() WHERE id = ${id} RETURNING id`;
+  if (!rows.length) return jsonErr(404, "not_found");
+  return jsonOk({ id });
+}
+
+interface PostDraft {
+  slug: string; title: string;
+  description: string | null; body: string | null;
+  date: string; updated: string | null; category: string;
+  image: string | null; image_alt: string | null;
+  meta_title: string | null; meta_description: string | null;
+  sort_order: number; published: boolean;
+}
+
+function coercePostDraft(body: Record<string, unknown>): { ok: true; v: PostDraft } | { ok: false; error: string } {
+  const slug = s(body.slug);
+  const title = s(body.title);
+  const category = s(body.category);
+  const date = s(body.date);
+  if (!slug || !title || !category || !date) return { ok: false, error: "missing_required_fields" };
+  if (!/^[a-z0-9-]+$/.test(slug)) return { ok: false, error: "invalid_slug" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: "invalid_date_format" };
+  const updated = s(body.updated);
+  if (updated && !/^\d{4}-\d{2}-\d{2}$/.test(updated)) return { ok: false, error: "invalid_updated_format" };
+  return {
+    ok: true,
+    v: {
+      slug, title, category, date, updated,
+      description:      s(body.description),
+      body:             typeof body.body === "string" ? body.body : null,
+      image:            s(body.image),
+      image_alt:        s(body.image_alt) || s((body as { imageAlt?: unknown }).imageAlt),
+      meta_title:       capAt(s(body.meta_title) || s((body as { metaTitle?: unknown }).metaTitle), 70),
+      meta_description: capAt(s(body.meta_description) || s((body as { metaDescription?: unknown }).metaDescription), 320),
+      sort_order:       Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : 100,
+      published:        body.published !== false,
     },
   };
 }

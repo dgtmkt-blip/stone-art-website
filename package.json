@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/pull-catalogue.mjs && node scripts/pull-pages.mjs && node scripts/pull-downloads.mjs && node scripts/pull-projects.mjs",
+    "prebuild": "node scripts/pull-catalogue.mjs && node scripts/pull-pages.mjs && node scripts/pull-downloads.mjs && node scripts/pull-projects.mjs && node scripts/pull-posts.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
