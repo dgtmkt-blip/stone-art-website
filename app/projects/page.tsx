@@ -12,7 +12,6 @@ export const metadata: Metadata = {
   description:
     page.metaDescription ||
     "A gallery of architectural projects specifying Stoneart natural stone and Poly Stone surfaces.",
-  robots: { index: false },
 };
 
 export default function ProjectsPage() {

@@ -87,7 +87,13 @@ export interface Project {
   architect?: string;
   description: string;
   coverTone: StoneTone;
-  gallery: { tone: StoneTone; alt: string }[];
+  /** Real cover photograph URL; falls back to StoneSwatch tone when empty. */
+  coverImageUrl?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  featured?: boolean;
+  /** Each gallery image renders its real `src` when present, else a `tone` placeholder. */
+  gallery: { tone: StoneTone; alt: string; src?: string }[];
 }
 
 export interface NavChild {

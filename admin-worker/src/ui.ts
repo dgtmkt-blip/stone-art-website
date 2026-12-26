@@ -252,6 +252,9 @@ const NAV_TREE = [
     { id:'downloads/catalogue',     label:'Catalogue files' },
     { id:'downloads/certification', label:'Certification files' },
   ]},
+  { id:'projects_group', label:'Projects', icon:'\u25A3', children: [
+    { id:'projects/list',           label:'Project cards' },
+  ]},
 ];
 
 const STATE = {
@@ -449,6 +452,8 @@ async function renderTab() {
     'downloads/certification': { group: 'certification', title: 'Certification files', publicPath: '/certification', intro: 'The PDFs shown on panelart.in/certification. Same flow as above \u2014 drop a file in public/certifications/ and paste /certifications/my-file.pdf below.' },
   };
   if (downloadMap[t]) return renderDownloadsManager(main, downloadMap[t]);
+
+  if (t === 'projects/list') return renderProjectsManager(main);
 
   // Everything else → coming-next placeholder with a clear "tell Claude" nudge.
   return renderComingSoon(main, t);
@@ -1447,6 +1452,225 @@ async function renderDownloadsManager(main, spec) {
     listWrap.appendChild(card);
   }
   main.appendChild(listWrap);
+}
+
+// ═════════════════════════════════════════════════
+// PROJECTS MANAGER
+// Shown on panelart.in/projects (and the /projects/{slug} detail page).
+// Each card has an inline Edit button that expands into the full form with
+// a gallery sub-editor (text URL + alt text + fallback tone per image).
+// ═════════════════════════════════════════════════
+const PROJECT_CATEGORIES = ['Residential','Hospitality','Commercial','Retail','Furniture'];
+const PROJECT_TONES = ['slate','silver','graphite','charcoal','limestone','sand','clay','copper'];
+
+async function renderProjectsManager(main) {
+  main.innerHTML = '<p class="text-stone-500 text-[13px]">Loading\u2026</p>';
+  const r = await api('/api/projects');
+  if (!r.ok) { main.innerHTML = '<p style="color:#b53d2b">Could not load.</p>'; return; }
+  const { rows } = await r.json();
+
+  main.innerHTML = '';
+  main.appendChild(el('div', { class:'mb-6' }, [
+    el('h2', { class:'font-display text-[26px]' }, 'Project cards'),
+    el('p', { class:'text-stone-500 text-[13px] mt-1 max-w-3xl' }, 'The project tiles shown on panelart.in/projects (and the detail page under /projects/{slug}). Each card has a cover image, category, title, location and optional gallery. Changes go live on the next Publish.'),
+  ]));
+
+  // Add new project card
+  const addCard = el('div', { class:'card p-5 mb-5' });
+  addCard.appendChild(el('h3', { class:'text-[13px] font-semibold uppercase tracking-[0.08em] mb-3', style:'color:var(--ember)' }, 'Add new project'));
+  const addGrid = el('div', { class:'grid grid-cols-1 md:grid-cols-2 gap-3' });
+  const aTitle = el('input', { type:'text', class:'input', placeholder:'Project title, e.g. "The Atrium Residence"' });
+  const aSlug  = el('input', { type:'text', class:'input', placeholder:'URL slug, e.g. "the-atrium-residence"' });
+  const aCat   = el('select', { class:'input' });
+  PROJECT_CATEGORIES.forEach(c => aCat.appendChild(el('option', { value: c }, c)));
+  const aLoc   = el('input', { type:'text', class:'input', placeholder:'Location, e.g. "Mumbai, India"' });
+  addGrid.appendChild(withLabel('Title', aTitle));
+  addGrid.appendChild(withLabel('Slug',  aSlug));
+  addGrid.appendChild(withLabel('Category', aCat));
+  addGrid.appendChild(withLabel('Location', aLoc));
+  addCard.appendChild(addGrid);
+  const addBtn = el('button', { class:'btn btn-primary mt-3' }, 'Add project');
+  addBtn.addEventListener('click', async () => {
+    const title = aTitle.value.trim();
+    let slug = aSlug.value.trim();
+    if (!title) { toast('Title is required.', 'error'); return; }
+    if (!slug) slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    addBtn.textContent = 'Adding\u2026'; addBtn.disabled = true;
+    const r2 = await api('/api/projects', { method:'POST', body: JSON.stringify({
+      title, slug, category: aCat.value, location: aLoc.value.trim(), cover_tone: 'slate', sort_order: (rows.length + 1) * 10,
+    }) });
+    addBtn.textContent = 'Add project'; addBtn.disabled = false;
+    if (r2.ok) { renderProjectsManager(main); }
+    else { const err = await r2.json().catch(() => ({})); toast('Could not add' + (err?.error ? ': ' + err.error : ''), 'error'); }
+  });
+  addCard.appendChild(addBtn);
+  main.appendChild(addCard);
+
+  if (rows.length === 0) {
+    main.appendChild(el('p', { class:'text-stone-500 text-[13px] mt-4' }, 'No projects yet. Add one above.'));
+    return;
+  }
+
+  const listWrap = el('div', { class:'space-y-4' });
+  for (let i = 0; i < rows.length; i++) {
+    const p = rows[i];
+    const card = el('div', { class:'card p-5' });
+    const header = el('div', { class:'flex items-center justify-between gap-4 mb-3' }, [
+      el('div', {}, [
+        el('p', { class:'text-[11px] font-semibold uppercase tracking-[0.08em]', style:'color:var(--ember)' }, p.category + (p.year ? ' \u00B7 ' + p.year : '')),
+        el('h3', { class:'font-display text-[18px] mt-1' }, p.title),
+        el('p', { class:'text-[12px] text-stone-500 mt-1' }, 'slug: /projects/' + p.slug + (p.location ? ' \u2022 ' + p.location : '')),
+      ]),
+      el('div', { class:'flex items-center gap-2' }),
+    ]);
+    const editBtn = el('button', { class:'btn btn-primary' }, 'Edit');
+    const delBtn  = el('button', { class:'btn', style:'color:#b53d2b' }, 'Delete');
+    header.lastChild.appendChild(editBtn);
+    header.lastChild.appendChild(delBtn);
+    card.appendChild(header);
+
+    if (p.cover_image_url) {
+      const thumb = el('img', { src: resolveMediaUrl(p.cover_image_url), class:'w-32 h-24 object-cover border border-stone-200 rounded-sm' });
+      card.appendChild(thumb);
+    } else {
+      card.appendChild(el('p', { class:'text-[12px] text-stone-400' }, 'No cover image yet \u2014 falls back to a ' + (p.cover_tone || 'slate') + ' placeholder tone.'));
+    }
+
+    const editSlot = el('div', { class:'hidden mt-4 border-t border-stone-200 pt-4' });
+    card.appendChild(editSlot);
+
+    editBtn.addEventListener('click', async () => {
+      if (!editSlot.classList.contains('hidden')) {
+        editSlot.classList.add('hidden'); editSlot.innerHTML = '';
+        editBtn.textContent = 'Edit';
+        return;
+      }
+      editBtn.textContent = 'Loading\u2026'; editBtn.disabled = true;
+      const r2 = await api('/api/projects/' + p.id);
+      editBtn.textContent = 'Close'; editBtn.disabled = false;
+      if (!r2.ok) { toast('Could not load project', 'error'); return; }
+      const detail = await r2.json();
+      editSlot.innerHTML = '';
+      editSlot.appendChild(buildProjectEditForm(detail.row, detail.images || [], () => renderProjectsManager(main)));
+      editSlot.classList.remove('hidden');
+    });
+
+    delBtn.addEventListener('click', async () => {
+      if (!confirm('Delete project "' + p.title + '"? It will stop showing on the live site after the next Publish.')) return;
+      const r2 = await api('/api/projects/' + p.id, { method:'DELETE' });
+      if (r2.ok) renderProjectsManager(main); else toast('Delete failed', 'error');
+    });
+
+    listWrap.appendChild(card);
+  }
+  main.appendChild(listWrap);
+}
+
+function buildProjectEditForm(p, images, onSaved) {
+  const wrap = el('div', { class:'space-y-5' });
+  const grid = el('div', { class:'grid grid-cols-1 md:grid-cols-2 gap-3' });
+  const eTitle = el('input', { type:'text', class:'input', value: p.title || '' });
+  const eSlug  = el('input', { type:'text', class:'input', value: p.slug || '' });
+  const eLoc   = el('input', { type:'text', class:'input', value: p.location || '' });
+  const eCat   = el('select', { class:'input' });
+  PROJECT_CATEGORIES.forEach(c => { const o = el('option', { value: c }, c); if (p.category === c) o.setAttribute('selected','selected'); eCat.appendChild(o); });
+  const eYear  = el('input', { type:'text', class:'input', value: p.year || '', placeholder:'e.g. 2025' });
+  const eArch  = el('input', { type:'text', class:'input', value: p.architect || '', placeholder:'Architect / designer (optional)' });
+  const eTone  = el('select', { class:'input' });
+  PROJECT_TONES.forEach(t => { const o = el('option', { value: t }, t); if ((p.cover_tone || 'slate') === t) o.setAttribute('selected','selected'); eTone.appendChild(o); });
+  const eCover = el('input', { type:'text', class:'input md:col-span-2', value: p.cover_image_url || '', placeholder:'Cover image URL, e.g. /images/projects/atrium.webp' });
+  const eProd  = el('input', { type:'text', class:'input md:col-span-2', value: (p.products_used || []).join(', '), placeholder:'Products used (comma-separated), e.g. Alpine Slate, Silver Strata' });
+  const eDesc  = el('textarea', { class:'input md:col-span-2', rows:'4' }, p.description || '');
+  const eSort  = el('input', { type:'number', class:'input', value: p.sort_order || 100, placeholder:'Sort order (lower = first)' });
+  const eFeat  = el('label', { class:'flex items-center gap-2 text-[13px]' });
+  const cb     = el('input', { type:'checkbox' }); if (p.featured) cb.setAttribute('checked','checked');
+  eFeat.appendChild(cb); eFeat.appendChild(document.createTextNode(' Featured on the homepage'));
+
+  grid.appendChild(withLabel('Title',    eTitle));
+  grid.appendChild(withLabel('URL slug', eSlug));
+  grid.appendChild(withLabel('Category', eCat));
+  grid.appendChild(withLabel('Location (city, country)', eLoc));
+  grid.appendChild(withLabel('Year',     eYear));
+  grid.appendChild(withLabel('Architect',eArch));
+  grid.appendChild(withLabel('Cover image URL', eCover));
+  grid.appendChild(withLabel('Cover fallback tone', eTone));
+  grid.appendChild(withLabel('Products used', eProd));
+  grid.appendChild(withLabel('Description', eDesc));
+  grid.appendChild(withLabel('Sort order', eSort));
+  grid.appendChild(el('div', { class:'flex items-end' }, [eFeat]));
+  wrap.appendChild(grid);
+
+  // SEO
+  const seoGrid = el('div', { class:'grid grid-cols-1 md:grid-cols-2 gap-3' });
+  const eMetaTitle = el('input', { type:'text', class:'input md:col-span-2', value: p.meta_title || '', maxlength:'70', placeholder:'SEO title (optional, defaults to project title)' });
+  const eMetaDesc  = el('textarea', { class:'input md:col-span-2', rows:'2' }, p.meta_description || '');
+  seoGrid.appendChild(withLabel('Meta title (SEO)', eMetaTitle));
+  seoGrid.appendChild(withLabel('Meta description (SEO)', eMetaDesc));
+  wrap.appendChild(el('details', { class:'card p-4' }, [
+    el('summary', { class:'cursor-pointer text-[13px] font-semibold uppercase tracking-[0.08em]', style:'color:var(--stone-500)' }, 'SEO (meta title + description)'),
+    el('div', { class:'mt-3' }, [seoGrid]),
+  ]));
+
+  // Gallery sub-editor
+  const galleryBox = el('div', { class:'card p-4' });
+  galleryBox.appendChild(el('h4', { class:'text-[13px] font-semibold uppercase tracking-[0.08em] mb-2', style:'color:var(--ember)' }, 'Gallery'));
+  galleryBox.appendChild(el('p', { class:'text-[12px] text-stone-500 mb-3' }, 'One row per image. Image URL is a text path (e.g. /images/projects/atrium-1.webp). Leave the URL blank to render a placeholder tone instead.'));
+  const galleryList = el('div', { class:'space-y-2' });
+  galleryBox.appendChild(galleryList);
+  const galleryState = images.map(g => ({ image_url: g.image_url || '', alt: g.alt || '', tone: g.tone || 'slate' }));
+
+  function redrawGallery() {
+    galleryList.innerHTML = '';
+    galleryState.forEach((g, idx) => {
+      const row = el('div', { class:'grid grid-cols-1 md:grid-cols-[1fr_1fr_120px_auto] gap-2 items-center' });
+      const uIn = el('input', { type:'text', class:'input', value: g.image_url, placeholder:'Image URL' });
+      const aIn = el('input', { type:'text', class:'input', value: g.alt, placeholder:'Alt text' });
+      const tSel = el('select', { class:'input' });
+      PROJECT_TONES.forEach(t => { const o = el('option', { value: t }, t); if (g.tone === t) o.setAttribute('selected','selected'); tSel.appendChild(o); });
+      const rm = el('button', { class:'btn', style:'color:#b53d2b' }, 'Remove');
+      uIn.addEventListener('input', () => g.image_url = uIn.value);
+      aIn.addEventListener('input', () => g.alt = aIn.value);
+      tSel.addEventListener('change', () => g.tone = tSel.value);
+      rm.addEventListener('click', () => { galleryState.splice(idx, 1); redrawGallery(); });
+      row.appendChild(uIn); row.appendChild(aIn); row.appendChild(tSel); row.appendChild(rm);
+      galleryList.appendChild(row);
+    });
+  }
+  redrawGallery();
+  const addImg = el('button', { class:'btn btn-secondary mt-3' }, '+ Add image');
+  addImg.addEventListener('click', () => { galleryState.push({ image_url:'', alt:'', tone:'slate' }); redrawGallery(); });
+  galleryBox.appendChild(addImg);
+  wrap.appendChild(galleryBox);
+
+  // Save row
+  const saveBtn = el('button', { class:'btn btn-primary' }, 'Save project');
+  saveBtn.addEventListener('click', async () => {
+    const title = eTitle.value.trim();
+    const slug = eSlug.value.trim();
+    if (!title || !slug) { toast('Title and slug are required.', 'error'); return; }
+    saveBtn.textContent = 'Saving\u2026'; saveBtn.disabled = true;
+    const payload = {
+      title, slug, category: eCat.value, location: eLoc.value.trim(),
+      year: eYear.value.trim(), architect: eArch.value.trim(),
+      cover_tone: eTone.value, cover_image_url: eCover.value.trim(),
+      products_used: eProd.value.split(',').map(x => x.trim()).filter(Boolean),
+      description: eDesc.value,
+      sort_order: Number(eSort.value) || 100,
+      featured: cb.checked,
+      meta_title: eMetaTitle.value.trim(),
+      meta_description: eMetaDesc.value.trim(),
+    };
+    const r = await api('/api/projects/' + p.id, { method:'PATCH', body: JSON.stringify(payload) });
+    if (!r.ok) { saveBtn.textContent = 'Save project'; saveBtn.disabled = false; const err = await r.json().catch(() => ({})); toast('Save failed' + (err?.error ? ': ' + err.error : ''), 'error'); return; }
+    const g = await api('/api/projects/' + p.id + '/gallery', { method:'PUT', body: JSON.stringify({ images: galleryState }) });
+    saveBtn.textContent = 'Save project'; saveBtn.disabled = false;
+    if (!g.ok) { toast('Gallery save failed', 'error'); return; }
+    toast('Saved.');
+    if (onSaved) onSaved();
+  });
+  wrap.appendChild(el('div', { class:'flex justify-end' }, [saveBtn]));
+
+  return wrap;
 }
 
 function withLabel(label, input) {

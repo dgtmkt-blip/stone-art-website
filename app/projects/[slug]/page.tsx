@@ -17,10 +17,8 @@ export async function generateMetadata(props: PageProps<"/projects/[slug]">): Pr
   const project = getProjectBySlug(slug);
   if (!project) return {};
   return {
-    title: project.title,
-    description: trimMeta(project.description),
-    // Placeholder projects: keep out of search results until real project content replaces them.
-    robots: { index: false },
+    title: project.metaTitle || project.title,
+    description: project.metaDescription || trimMeta(project.description),
   };
 }
 
@@ -34,7 +32,12 @@ export default async function ProjectDetailPage(props: PageProps<"/projects/[slu
   return (
     <>
       <section className="relative overflow-hidden bg-stone-900 pb-16 pt-40 text-stone-50 md:pb-24 md:pt-48">
-        <StoneSwatch tone={project.coverTone} alt="" className="absolute inset-0 opacity-35" />
+        {project.coverImageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={project.coverImageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" />
+        ) : (
+          <StoneSwatch tone={project.coverTone} alt="" className="absolute inset-0 opacity-35" />
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-stone-950/85 via-stone-900/70 to-stone-900/90" />
         <Container wide className="relative">
           <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.24em] text-ember-light">
@@ -97,14 +100,15 @@ export default async function ProjectDetailPage(props: PageProps<"/projects/[slu
         <Container wide>
           <h2 className="mb-8 font-display text-[24px] text-stone-900">Gallery</h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-            {project.gallery.map((img, i) => (
-              <StoneSwatch
-                key={i}
-                tone={img.tone}
-                alt={img.alt}
-                className={`aspect-square rounded-[var(--radius-sm)] ${i === 0 ? "col-span-2 row-span-2 aspect-square md:aspect-auto" : ""}`}
-              />
-            ))}
+            {project.gallery.map((img, i) => {
+              const cls = `aspect-square overflow-hidden rounded-[var(--radius-sm)] ${i === 0 ? "col-span-2 row-span-2 aspect-square md:aspect-auto" : ""}`;
+              return img.src ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={i} src={img.src} alt={img.alt} className={`${cls} h-full w-full object-cover`} />
+              ) : (
+                <StoneSwatch key={i} tone={img.tone} alt={img.alt} className={cls} />
+              );
+            })}
           </div>
         </Container>
       </section>

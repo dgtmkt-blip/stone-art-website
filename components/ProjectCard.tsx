@@ -3,14 +3,24 @@ import { StoneSwatch } from "@/components/StoneSwatch";
 import type { Project } from "@/lib/types";
 
 export function ProjectCard({ project, size = "md" }: { project: Project; size?: "md" | "lg" }) {
+  const ratio = size === "lg" ? "aspect-[16/10]" : "aspect-[4/3]";
   return (
     <Link href={`/projects/${project.slug}`} className="group block">
-      <div className="overflow-hidden rounded-[var(--radius-sm)]">
-        <StoneSwatch
-          tone={project.coverTone}
-          alt={`${project.title} project`}
-          className={`${size === "lg" ? "aspect-[16/10]" : "aspect-[4/3]"} transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.05]`}
-        />
+      <div className={`overflow-hidden rounded-[var(--radius-sm)] ${ratio}`}>
+        {project.coverImageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={project.coverImageUrl}
+            alt={`${project.title} project`}
+            className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.05]"
+          />
+        ) : (
+          <StoneSwatch
+            tone={project.coverTone}
+            alt={`${project.title} project`}
+            className="h-full w-full transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.05]"
+          />
+        )}
       </div>
       <div className="mt-4">
         <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-ember">

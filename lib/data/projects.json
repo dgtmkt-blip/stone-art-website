@@ -1,0 +1,136 @@
+[
+  {
+    "id": "proj-the-atrium-residence",
+    "slug": "the-atrium-residence",
+    "title": "The Atrium Residence",
+    "location": "Kolkata, India",
+    "category": "Residential",
+    "year": "2025",
+    "productsUsed": [
+      "Alpine Slate",
+      "Silver Strata"
+    ],
+    "description": "A private residence using natural stone veneer across a double-height atrium wall, chosen for the way its texture catches light through the skylight above.",
+    "coverTone": "slate",
+    "coverImageUrl": "",
+    "metaTitle": "",
+    "metaDescription": "",
+    "featured": false,
+    "gallery": [
+      {
+        "src": "",
+        "alt": "Atrium wall clad in Alpine Slate stone veneer",
+        "tone": "slate"
+      },
+      {
+        "src": "",
+        "alt": "Stairwell detail in Silver Strata veneer",
+        "tone": "silver"
+      }
+    ]
+  },
+  {
+    "id": "proj-meridian-hotel-lobby",
+    "slug": "meridian-hotel-lobby",
+    "title": "Meridian Hotel Lobby",
+    "location": "Mumbai, India",
+    "category": "Hospitality",
+    "year": "2024",
+    "productsUsed": [
+      "Graphite Ridge",
+      "Carbon Vein"
+    ],
+    "description": "A hotel lobby reception wall combining a dark ridged natural stone with a poly stone reception desk face, chosen for tonal consistency under low ambient lighting.",
+    "coverTone": "charcoal",
+    "coverImageUrl": "",
+    "metaTitle": "",
+    "metaDescription": "",
+    "featured": false,
+    "gallery": [
+      {
+        "src": "",
+        "alt": "Hotel reception wall in Graphite Ridge stone veneer",
+        "tone": "charcoal"
+      },
+      {
+        "src": "",
+        "alt": "Reception desk faced in Carbon Vein poly stone",
+        "tone": "charcoal"
+      }
+    ]
+  },
+  {
+    "id": "proj-harbourline-offices",
+    "slug": "harbourline-offices",
+    "title": "Harbourline Offices",
+    "location": "Bengaluru, India",
+    "category": "Commercial",
+    "year": "2025",
+    "productsUsed": [
+      "Mineral Grey",
+      "Urban Graphite"
+    ],
+    "description": "A commercial office fit-out specifying poly stone across reception and meeting room walls for predictable, repeatable colour across a large floor plate.",
+    "coverTone": "graphite",
+    "coverImageUrl": "",
+    "metaTitle": "",
+    "metaDescription": "",
+    "featured": false,
+    "gallery": [
+      {
+        "src": "",
+        "alt": "Office reception wall in Mineral Grey poly stone",
+        "tone": "graphite"
+      }
+    ]
+  },
+  {
+    "id": "proj-form-retail-concept-store",
+    "slug": "form-retail-concept-store",
+    "title": "Form Retail Concept Store",
+    "location": "Delhi, India",
+    "category": "Retail",
+    "year": "2024",
+    "productsUsed": [
+      "Arctic Mist",
+      "Sand Drift"
+    ],
+    "description": "A retail concept store using light poly stone tones to create a calm, gallery-like backdrop that keeps focus on the product displays.",
+    "coverTone": "limestone",
+    "coverImageUrl": "",
+    "metaTitle": "",
+    "metaDescription": "",
+    "featured": false,
+    "gallery": [
+      {
+        "src": "",
+        "alt": "Retail display wall in Arctic Mist poly stone",
+        "tone": "limestone"
+      }
+    ]
+  },
+  {
+    "id": "proj-grain-furniture-collection",
+    "slug": "grain-furniture-collection",
+    "title": "Grain Furniture Collection",
+    "category": "Furniture",
+    "year": "2025",
+    "productsUsed": [
+      "Autumn Rock",
+      "Copper Earth"
+    ],
+    "description": "A furniture designer's cabinetry collection using thin natural stone veneer on curved fronts — an application only possible because of the material's flexibility.",
+    "coverTone": "clay",
+    "coverImageUrl": "",
+    "metaTitle": "",
+    "metaDescription": "",
+    "featured": false,
+    "gallery": [
+      {
+        "src": "",
+        "alt": "Cabinet front veneered in Autumn Rock stone",
+        "tone": "clay"
+      }
+    ]
+  }
+]

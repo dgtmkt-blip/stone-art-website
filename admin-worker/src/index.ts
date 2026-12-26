@@ -139,6 +139,19 @@ async function route(request: Request, env: Env): Promise<Response> {
       if (method === "DELETE") return deleteDownload(env, id);
     }
 
+    // Projects (phase 12)
+    if (path === "/api/projects" && method === "GET")  return listProjectsAdmin(env, url);
+    if (path === "/api/projects" && method === "POST") return createProjectAdmin(request, env);
+    const projectRow = /^\/api\/projects\/([a-f0-9-]{36})$/.exec(path);
+    if (projectRow) {
+      const id = projectRow[1];
+      if (method === "GET")    return getProjectAdmin(env, id);
+      if (method === "PATCH")  return updateProjectAdmin(request, env, id);
+      if (method === "DELETE") return archiveProjectAdmin(env, id);
+    }
+    const projectGallery = /^\/api\/projects\/([a-f0-9-]{36})\/gallery$/.exec(path);
+    if (projectGallery && method === "PUT") return setProjectGallery(request, env, projectGallery[1]);
+
     // Media (phase 2)
     if (path === "/api/media" && method === "GET")  return listMedia(env, url);
     if (path === "/api/media" && method === "POST") return uploadMedia(request, env);
@@ -923,6 +936,162 @@ async function setProductImages(request: Request, env: Env, productId: string): 
   }
   await sql`UPDATE products SET updated_at = now() WHERE id = ${productId}`;
   return jsonOk({ id: productId });
+}
+
+// ────────────────────────────────────────────────────────────────
+// Projects (phase 12)
+// ────────────────────────────────────────────────────────────────
+
+const PROJECT_CATEGORIES = new Set(["Residential", "Hospitality", "Commercial", "Retail", "Furniture"]);
+const PROJECT_TONES = new Set(["graphite","sand","clay","slate","limestone","charcoal","copper","silver"]);
+
+async function listProjectsAdmin(env: Env, url: URL): Promise<Response> {
+  const sql = neon(env.DATABASE_URL);
+  const category = url.searchParams.get("category");
+  const includeArchived = url.searchParams.get("includeArchived") === "1";
+  const rows = await sql`
+    SELECT id, slug, title, location, category, year, cover_image_url, cover_tone,
+           featured, sort_order, archived_at, updated_at
+    FROM projects
+    WHERE (${includeArchived}::boolean OR archived_at IS NULL)
+      AND (${category}::text IS NULL OR category = ${category})
+    ORDER BY sort_order ASC, title ASC
+  `;
+  return jsonOk({ rows });
+}
+
+async function getProjectAdmin(env: Env, id: string): Promise<Response> {
+  const sql = neon(env.DATABASE_URL);
+  const rows = await sql`SELECT * FROM projects WHERE id = ${id}`;
+  if (!rows.length) return jsonErr(404, "not_found");
+  const images = await sql`
+    SELECT id, image_url, alt, tone, sort_order
+    FROM project_images
+    WHERE project_id = ${id}
+    ORDER BY sort_order, created_at
+  `;
+  return jsonOk({ row: rows[0], images });
+}
+
+async function createProjectAdmin(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request);
+  if (!body) return jsonErr(400, "invalid_json");
+  const draft = coerceProjectDraft(body);
+  if (!draft.ok) return jsonErr(400, draft.error);
+  const sql = neon(env.DATABASE_URL);
+  const dup = await sql`SELECT id FROM projects WHERE slug = ${draft.v.slug}`;
+  if (dup.length) return jsonErr(409, "slug_in_use");
+  const [row] = await sql`
+    INSERT INTO projects (
+      slug, title, location, category, year, architect, description,
+      cover_tone, cover_image_url, products_used, featured, sort_order,
+      meta_title, meta_description
+    ) VALUES (
+      ${draft.v.slug}, ${draft.v.title}, ${draft.v.location}, ${draft.v.category},
+      ${draft.v.year}, ${draft.v.architect}, ${draft.v.description},
+      ${draft.v.cover_tone}, ${draft.v.cover_image_url}, ${draft.v.products_used}::jsonb,
+      ${draft.v.featured}, ${draft.v.sort_order},
+      ${draft.v.meta_title}, ${draft.v.meta_description}
+    )
+    RETURNING id
+  `;
+  return jsonOk({ id: row.id });
+}
+
+async function updateProjectAdmin(request: Request, env: Env, id: string): Promise<Response> {
+  const body = await readJson(request);
+  if (!body) return jsonErr(400, "invalid_json");
+  const draft = coerceProjectDraft(body);
+  if (!draft.ok) return jsonErr(400, draft.error);
+  const sql = neon(env.DATABASE_URL);
+  const rows = await sql`
+    UPDATE projects SET
+      slug             = ${draft.v.slug},
+      title            = ${draft.v.title},
+      location         = ${draft.v.location},
+      category         = ${draft.v.category},
+      year             = ${draft.v.year},
+      architect        = ${draft.v.architect},
+      description      = ${draft.v.description},
+      cover_tone       = ${draft.v.cover_tone},
+      cover_image_url  = ${draft.v.cover_image_url},
+      products_used    = ${draft.v.products_used}::jsonb,
+      featured         = ${draft.v.featured},
+      sort_order       = ${draft.v.sort_order},
+      meta_title       = ${draft.v.meta_title},
+      meta_description = ${draft.v.meta_description},
+      updated_at       = now()
+    WHERE id = ${id}
+    RETURNING id
+  `;
+  if (!rows.length) return jsonErr(404, "not_found");
+  return jsonOk({ id });
+}
+
+async function archiveProjectAdmin(env: Env, id: string): Promise<Response> {
+  const sql = neon(env.DATABASE_URL);
+  const rows = await sql`UPDATE projects SET archived_at = now(), updated_at = now() WHERE id = ${id} RETURNING id`;
+  if (!rows.length) return jsonErr(404, "not_found");
+  return jsonOk({ id });
+}
+
+async function setProjectGallery(request: Request, env: Env, projectId: string): Promise<Response> {
+  const body = await readJson(request);
+  if (!body || !Array.isArray(body.images)) return jsonErr(400, "images_array_required");
+  const sql = neon(env.DATABASE_URL);
+  const existing = await sql`SELECT id FROM projects WHERE id = ${projectId}`;
+  if (!existing.length) return jsonErr(404, "not_found");
+  await sql`DELETE FROM project_images WHERE project_id = ${projectId}`;
+  let i = 0;
+  for (const entry of body.images as Array<{ image_url?: string; alt?: string; tone?: string }>) {
+    const imageUrl = typeof entry.image_url === "string" ? entry.image_url.trim() : "";
+    const alt = typeof entry.alt === "string" ? entry.alt.trim() : "";
+    const tone = typeof entry.tone === "string" && PROJECT_TONES.has(entry.tone) ? entry.tone : "slate";
+    // Skip fully empty rows (no image, no alt text)
+    if (!imageUrl && !alt) continue;
+    i += 10;
+    await sql`
+      INSERT INTO project_images (project_id, image_url, alt, tone, sort_order)
+      VALUES (${projectId}, ${imageUrl || null}, ${alt || null}, ${tone}, ${i})
+    `;
+  }
+  await sql`UPDATE projects SET updated_at = now() WHERE id = ${projectId}`;
+  return jsonOk({ id: projectId });
+}
+
+interface ProjectDraft {
+  slug: string; title: string;
+  location: string | null; category: string; year: string | null; architect: string | null;
+  description: string | null; cover_tone: string; cover_image_url: string | null;
+  products_used: string[]; featured: boolean; sort_order: number;
+  meta_title: string | null; meta_description: string | null;
+}
+
+function coerceProjectDraft(body: Record<string, unknown>): { ok: true; v: ProjectDraft } | { ok: false; error: string } {
+  const slug = s(body.slug);
+  const title = s(body.title);
+  const category = s(body.category);
+  if (!slug || !title || !category) return { ok: false, error: "missing_required_fields" };
+  if (!PROJECT_CATEGORIES.has(category)) return { ok: false, error: "invalid_category" };
+  if (!/^[a-z0-9-]+$/.test(slug)) return { ok: false, error: "invalid_slug" };
+  const cover_tone = s(body.cover_tone) || s((body as { coverTone?: unknown }).coverTone) || "slate";
+  if (!PROJECT_TONES.has(cover_tone)) return { ok: false, error: "invalid_cover_tone" };
+  return {
+    ok: true,
+    v: {
+      slug, title, category, cover_tone,
+      location:        s(body.location),
+      year:            s(body.year),
+      architect:       s(body.architect),
+      description:     s(body.description),
+      cover_image_url: s(body.cover_image_url) || s((body as { coverImageUrl?: unknown }).coverImageUrl),
+      products_used:   arr(body.products_used || (body as { productsUsed?: unknown }).productsUsed),
+      featured:        !!body.featured,
+      sort_order:      Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : 100,
+      meta_title:       capAt(s(body.meta_title) || s((body as { metaTitle?: unknown }).metaTitle), 70),
+      meta_description: capAt(s(body.meta_description) || s((body as { metaDescription?: unknown }).metaDescription), 320),
+    },
+  };
 }
 
 // ────────────────────────────────────────────────────────────────
