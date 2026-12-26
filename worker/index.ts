@@ -46,6 +46,17 @@ export default {
     if (url.pathname === "/robots.txt")  return serveRobotsTxt(env);
     if (url.pathname === "/sitemap.xml") return serveSitemapXml(env);
 
+    // Media served from Neon bytea — admin uploads land in the media table.
+    // Path shape: /media/<uuid>, with an optional trailing /filename segment
+    // or an extension that we ignore (browsers and the admin may add either
+    // for nicer URLs). The uuid alone is the key.
+    {
+      const m = url.pathname.match(/^\/media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[./].*)?$/i);
+      if (m && (request.method === "GET" || request.method === "HEAD")) {
+        return serveMedia(env, m[1], request.method === "HEAD");
+      }
+    }
+
     // 301/302 redirect map — check for any GET before hitting static assets
     if (request.method === "GET" || request.method === "HEAD") {
       const redirect = await lookupRedirect(env, url.pathname);
@@ -471,6 +482,34 @@ async function loadGlobalSeo(env: Env): Promise<GlobalSeoSettings> {
   } catch (err) {
     console.error("loadGlobalSeo failed:", (err as Error).message);
     return GSEO_CACHE.value || {};
+  }
+}
+
+async function serveMedia(env: Env, id: string, headOnly: boolean): Promise<Response> {
+  try {
+    const sql = neon(env.DATABASE_URL);
+    const rows = await sql`SELECT data, content_type, mime_type, byte_size FROM media WHERE id = ${id} LIMIT 1` as Array<{
+      data: Uint8Array | null;
+      content_type: string | null;
+      mime_type: string | null;
+      byte_size: number | null;
+    }>;
+    if (!rows.length || !rows[0].data) return new Response("Not Found", { status: 404 });
+    const row = rows[0];
+    const type = row.content_type || row.mime_type || "application/octet-stream";
+    const body = headOnly ? null : row.data;
+    return new Response(body, {
+      status: 200,
+      headers: {
+        "Content-Type": type,
+        "Content-Length": String(row.byte_size ?? row.data.byteLength),
+        // id is immutable (uuid), so bytes never change behind the same URL.
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
+    });
+  } catch (err) {
+    console.error("serveMedia error", err);
+    return new Response("Internal Error", { status: 500 });
   }
 }
 

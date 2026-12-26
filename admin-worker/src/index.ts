@@ -21,7 +21,7 @@ interface Env {
   // R2 bucket for media. When R2 isn't enabled yet on the Cloudflare account
   // this is undefined — the upload routes return 503 with a helpful message
   // and media list still works against the local-URL rows that were seeded.
-  MEDIA?: R2Bucket;
+  MEDIA?: unknown; // R2 binding reserved; not used — media bytes live in Neon bytea.
   // Cloudflare Workers Builds / GitHub Actions deploy hook. When unset,
   // /api/publish returns 503 and the admin UI shows a helpful nudge.
   DEPLOY_HOOK_URL?: string;
@@ -1246,8 +1246,8 @@ async function listMedia(env: Env, url: URL): Promise<Response> {
 }
 
 async function uploadMedia(request: Request, env: Env): Promise<Response> {
-  if (!env.MEDIA) return jsonErr(503, "r2_not_enabled");
-
+  // Storage: Neon bytea column on `media`. No R2, no external service, no card.
+  // Public reads served by the main worker's /media/:id route.
   const contentType = request.headers.get("Content-Type") || "";
   if (!contentType.startsWith("multipart/form-data")) return jsonErr(400, "expected_multipart");
 
@@ -1256,22 +1256,21 @@ async function uploadMedia(request: Request, env: Env): Promise<Response> {
   const alt = (form.get("alt") as string) || null;
   if (!(file instanceof File)) return jsonErr(400, "file_required");
   if (file.size === 0) return jsonErr(400, "file_empty");
-  if (file.size > 10 * 1024 * 1024) return jsonErr(413, "file_too_large");  // 10MB
+  if (file.size > 5 * 1024 * 1024) return jsonErr(413, "file_too_large");  // 5MB — pre-shrunk assets only
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 120);
-  const key = `uploads/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID().slice(0, 8)}-${safeName}`;
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const mime = file.type || "application/octet-stream";
 
-  await env.MEDIA.put(key, file.stream(), {
-    httpMetadata: { contentType: file.type || "application/octet-stream" },
-  });
-
-  const url = `/media/${key}`;
   const sql = neon(env.DATABASE_URL);
   const [row] = await sql`
-    INSERT INTO media (r2_key, url, original_name, mime_type, byte_size, alt)
-    VALUES (${key}, ${url}, ${file.name}, ${file.type || null}, ${file.size}, ${alt})
-    RETURNING id, r2_key, url, original_name, mime_type, byte_size, alt, created_at
+    INSERT INTO media (url, original_name, mime_type, content_type, byte_size, alt, data)
+    VALUES ('', ${file.name}, ${mime}, ${mime}, ${file.size}, ${alt}, ${buf})
+    RETURNING id, url, original_name, mime_type, byte_size, alt, created_at
   `;
+  // Serve path uses id — stable, cacheable, no filename collisions.
+  const url = `/media/${row.id}`;
+  await sql`UPDATE media SET url = ${url} WHERE id = ${row.id}`;
+  row.url = url;
   return jsonOk({ row });
 }
 
@@ -1288,14 +1287,10 @@ async function patchMedia(request: Request, env: Env, id: string): Promise<Respo
 
 async function deleteMedia(env: Env, id: string): Promise<Response> {
   const sql = neon(env.DATABASE_URL);
-  const rows = await sql`SELECT r2_key FROM media WHERE id = ${id}`;
-  if (!rows.length) return jsonErr(404, "not_found");
-  const key = rows[0].r2_key as string | null;
-  // Refuse to delete if the image is in use on any product
   const uses = await sql`SELECT 1 FROM product_images WHERE media_id = ${id} LIMIT 1`;
   if (uses.length) return jsonErr(409, "media_in_use");
-  if (key && env.MEDIA) await env.MEDIA.delete(key);
-  await sql`DELETE FROM media WHERE id = ${id}`;
+  const rows = await sql`DELETE FROM media WHERE id = ${id} RETURNING id`;
+  if (!rows.length) return jsonErr(404, "not_found");
   return jsonOk({ id });
 }
 
