@@ -65,7 +65,7 @@ async function route(request: Request, env: Env): Promise<Response> {
 
     // Pages
     if (path === "/api/pages" && method === "GET") return listPages(env);
-    const pageMatch = /^\/api\/pages\/([a-z0-9-]+)$/.exec(path);
+    const pageMatch = /^\/api\/pages\/(_?[a-z0-9-]+)$/.exec(path);
     if (pageMatch) {
       const slug = pageMatch[1];
       if (method === "GET") return getPage(env, slug);

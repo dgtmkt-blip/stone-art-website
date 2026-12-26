@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
+import { siteSettings } from "@/lib/data/site-settings";
 import "./globals.css";
 
 /**
@@ -31,13 +32,12 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://panelart.in"),
+  metadataBase: new URL(`https://${siteSettings.domain}`),
   title: {
-    default: "Natural Stone Veneer Manufacturer & Exporter | Stoneart India",
-    template: "%s | Stoneart",
+    default: siteSettings.defaults.metaTitle,
+    template: `%s | ${siteSettings.brand[0] + siteSettings.brand.slice(1).toLowerCase()}`,
   },
-  description:
-    "Flexible natural stone veneer & Poly Stone cladding — East India's manufacturer & exporter from Kolkata. Slate, quartzite, sandstone & marble sheets, shipped worldwide.",
+  description: siteSettings.defaults.metaDescription,
   keywords: [
     "stone veneer exporter from India",
     "natural stone exporter India",

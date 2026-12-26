@@ -1,4 +1,32 @@
 {
+  "_site": {
+    "slug": "_site",
+    "title": "Site settings",
+    "metaTitle": "Site settings",
+    "metaDescription": "Global brand, contact and footer content shown on every page.",
+    "sections": {
+      "brand": "STONEART",
+      "email": "global@panelart.in",
+      "hours": "Monday – Saturday · 10:00 AM – 6:30 PM",
+      "domain": "panelart.in",
+      "phones": [
+        "+91 33 4066 0166",
+        "+91 33 2283 0166"
+      ],
+      "company": "Panelart Decor Pvt Ltd",
+      "tagline": "Natural stone, reimagined for architecture.",
+      "social_links": [],
+      "address_lines": [
+        "The Regency, Unit 3, 2nd Floor,",
+        "6 Hungerford Street,",
+        "Kolkata-700017, India"
+      ],
+      "map_embed_src": "https://maps.google.com/maps?q=6%20Hungerford%20Street%20Kolkata%20700017&t=m&z=15&output=embed&iwloc=near",
+      "default_meta_title": "Natural Stone Veneer Manufacturer & Exporter | Stoneart India",
+      "material_disclaimer": "Natural materials may display variations in colour, texture and pattern. Please refer to physical samples when making final selections.",
+      "default_meta_description": "Flexible natural stone veneer & Poly Stone cladding — East India's manufacturer & exporter from Kolkata. Slate, quartzite, sandstone & marble sheets, shipped worldwide."
+    }
+  },
   "about": {
     "slug": "about",
     "title": "About",

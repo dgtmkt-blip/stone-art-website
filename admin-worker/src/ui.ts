@@ -198,6 +198,7 @@ const resolveMediaUrl = (u) => {
 const NAV_TREE = [
   { id:'dashboard',                 label:'Dashboard',  icon:'\u25A6' },
   { id:'setting', label:'Setting', icon:'\u2699', children: [
+    { id:'setting/site',            label:'Site content' },
     { id:'setting/seo',             label:'Global SEO & Tracking' },
     { id:'setting/publish',         label:'Publish setup' },
   ]},
@@ -432,6 +433,7 @@ async function renderTab() {
   if (t === 'media')                  return renderMediaTab(main);
   if (t === 'products/products')      return renderProductsTab(main);
   if (t.startsWith('pages/'))         return renderPageEditor(main, t.slice('pages/'.length));
+  if (t === 'setting/site')           return renderSiteContent(main);
   if (t === 'setting/seo')            return renderGlobalSeoPlaceholder(main);
   if (t === 'setting/publish')        return renderPublishSetup(main);
 
@@ -1883,6 +1885,174 @@ const CUSTOM_EVENT_SPECS = [
   { key:'form_submit',    fires:'Submit clicked (success or failure)',   status:'live' },
   { key:'file_download',  fires:'Resource catalog PDF downloaded',       status:'pending' },
 ];
+
+async function renderSiteContent(main) {
+  main.innerHTML = '<p class="text-stone-500 text-[13px]">Loading\u2026</p>';
+  const r = await api('/api/pages/_site');
+  if (!r.ok) { main.innerHTML = '<p style="color:#b53d2b">Could not load site content.</p>'; return; }
+  const page = await r.json();
+  const s = Object.assign({
+    brand:'', company:'', domain:'', tagline:'',
+    address_lines:[], phones:[], email:'', hours:'', map_embed_src:'',
+    material_disclaimer:'',
+    social_links:[],
+    default_meta_title:'', default_meta_description:'',
+  }, page.sections || {});
+
+  main.innerHTML = '';
+  main.appendChild(el('div', { class:'mb-6' }, [
+    el('h2', { class:'font-display text-[26px]' }, 'Site content'),
+    el('p', { class:'text-stone-500 text-[14px] mt-1' }, 'Brand, contact block, footer and social links shown on every page of panelart.in. Save \u2192 Publish to push changes live.'),
+  ]));
+
+  function labeledInput(labelText, value, placeholder) {
+    const i = el('input', { class:'w-full border rounded px-3 py-2 text-[14px]', value: value || '', placeholder: placeholder || '' });
+    const wrap = el('label', { class:'block' }, [
+      el('div', { class:'text-[12px] font-semibold uppercase tracking-wider text-stone-600 mb-1' }, labelText),
+      i,
+    ]);
+    return { wrap, input: i };
+  }
+  function labeledTextarea(labelText, value, rows) {
+    const ta = el('textarea', { class:'w-full border rounded px-3 py-2 text-[14px] font-mono', rows: String(rows || 3) }, value || '');
+    const wrap = el('label', { class:'block' }, [
+      el('div', { class:'text-[12px] font-semibold uppercase tracking-wider text-stone-600 mb-1' }, labelText),
+      ta,
+    ]);
+    return { wrap, input: ta };
+  }
+  function listEditor(labelText, items, placeholder) {
+    const container = el('div', { class:'space-y-2' });
+    const state = (items || []).map(String);
+    function redraw() {
+      container.innerHTML = '';
+      state.forEach((val, idx) => {
+        const row = el('div', { class:'flex gap-2' });
+        const inp = el('input', { class:'flex-1 border rounded px-3 py-2 text-[14px]', value: val, placeholder: placeholder || '' });
+        inp.addEventListener('input', () => { state[idx] = inp.value; });
+        const rm = el('button', { type:'button', class:'px-3 py-2 border rounded text-[12px] text-stone-600 hover:bg-stone-100' }, 'Remove');
+        rm.addEventListener('click', () => { state.splice(idx, 1); redraw(); });
+        row.appendChild(inp); row.appendChild(rm);
+        container.appendChild(row);
+      });
+      const add = el('button', { type:'button', class:'px-3 py-2 border border-dashed rounded text-[12px] text-stone-600 hover:bg-stone-100' }, '+ Add');
+      add.addEventListener('click', () => { state.push(''); redraw(); });
+      container.appendChild(add);
+    }
+    redraw();
+    const wrap = el('label', { class:'block' }, [
+      el('div', { class:'text-[12px] font-semibold uppercase tracking-wider text-stone-600 mb-1' }, labelText),
+      container,
+    ]);
+    return { wrap, get: () => state.filter((v) => v.trim() !== '') };
+  }
+  function socialEditor(items) {
+    const container = el('div', { class:'space-y-2' });
+    const state = (items || []).map((x) => ({ label: String(x && x.label || ''), href: String(x && x.href || '') }));
+    function redraw() {
+      container.innerHTML = '';
+      state.forEach((val, idx) => {
+        const row = el('div', { class:'flex gap-2' });
+        const lab = el('input', { class:'w-40 border rounded px-3 py-2 text-[14px]', value: val.label, placeholder: 'Instagram' });
+        const href = el('input', { class:'flex-1 border rounded px-3 py-2 text-[14px]', value: val.href, placeholder: 'https://instagram.com/stoneart' });
+        lab.addEventListener('input', () => { state[idx].label = lab.value; });
+        href.addEventListener('input', () => { state[idx].href = href.value; });
+        const rm = el('button', { type:'button', class:'px-3 py-2 border rounded text-[12px] text-stone-600 hover:bg-stone-100' }, 'Remove');
+        rm.addEventListener('click', () => { state.splice(idx, 1); redraw(); });
+        row.appendChild(lab); row.appendChild(href); row.appendChild(rm);
+        container.appendChild(row);
+      });
+      const add = el('button', { type:'button', class:'px-3 py-2 border border-dashed rounded text-[12px] text-stone-600 hover:bg-stone-100' }, '+ Add social link');
+      add.addEventListener('click', () => { state.push({ label:'', href:'' }); redraw(); });
+      container.appendChild(add);
+    }
+    redraw();
+    const wrap = el('label', { class:'block' }, [
+      el('div', { class:'text-[12px] font-semibold uppercase tracking-wider text-stone-600 mb-1' }, 'Social links'),
+      container,
+    ]);
+    return { wrap, get: () => state.filter((v) => v.label.trim() !== '' && v.href.trim() !== '') };
+  }
+
+  // Brand block
+  main.appendChild(sectionHeader('BRAND'));
+  const brandCard = el('div', { class:'card p-6 mb-8 grid grid-cols-1 md:grid-cols-2 gap-5' });
+  const fBrand   = labeledInput('Brand name', s.brand, 'STONEART');
+  const fCompany = labeledInput('Legal company name', s.company, 'Panelart Decor Pvt Ltd');
+  const fDomain  = labeledInput('Domain (no https://)', s.domain, 'panelart.in');
+  const fTagline = labeledInput('Tagline', s.tagline, 'Natural stone, reimagined for architecture.');
+  brandCard.appendChild(fBrand.wrap); brandCard.appendChild(fCompany.wrap);
+  brandCard.appendChild(fDomain.wrap); brandCard.appendChild(fTagline.wrap);
+  main.appendChild(brandCard);
+
+  // Contact block
+  main.appendChild(sectionHeader('CONTACT'));
+  const contactCard = el('div', { class:'card p-6 mb-8 space-y-5' });
+  const fAddr  = listEditor('Address lines (one per row)', s.address_lines, 'Street or suite line');
+  const fPhone = listEditor('Phone numbers (one per row)', s.phones, '+91 33 4066 0166');
+  const row1 = el('div', { class:'grid grid-cols-1 md:grid-cols-2 gap-5' });
+  const fEmail = labeledInput('Contact email', s.email, 'global@panelart.in');
+  const fHours = labeledInput('Business hours', s.hours, 'Monday \u2013 Saturday \u00b7 10:00 AM \u2013 6:30 PM');
+  row1.appendChild(fEmail.wrap); row1.appendChild(fHours.wrap);
+  const fMap = labeledTextarea('Google Maps embed URL', s.map_embed_src, 2);
+  contactCard.appendChild(fAddr.wrap);
+  contactCard.appendChild(fPhone.wrap);
+  contactCard.appendChild(row1);
+  contactCard.appendChild(fMap.wrap);
+  main.appendChild(contactCard);
+
+  // Social
+  main.appendChild(sectionHeader('SOCIAL'));
+  const socialCard = el('div', { class:'card p-6 mb-8' });
+  const fSocial = socialEditor(s.social_links);
+  socialCard.appendChild(fSocial.wrap);
+  main.appendChild(socialCard);
+
+  // Footer disclaimer
+  main.appendChild(sectionHeader('LEGAL / DISCLAIMER'));
+  const dCard = el('div', { class:'card p-6 mb-8' });
+  const fDisc = labeledTextarea('Material disclaimer (shown on product + contact pages)', s.material_disclaimer, 3);
+  dCard.appendChild(fDisc.wrap);
+  main.appendChild(dCard);
+
+  // Site-wide SEO defaults
+  main.appendChild(sectionHeader('SEO DEFAULTS'));
+  const seoCard = el('div', { class:'card p-6 mb-8 space-y-5' });
+  const fMetaT = labeledInput('Homepage meta title', s.default_meta_title, '');
+  const fMetaD = labeledTextarea('Homepage meta description', s.default_meta_description, 2);
+  seoCard.appendChild(fMetaT.wrap); seoCard.appendChild(fMetaD.wrap);
+  main.appendChild(seoCard);
+
+  // Save bar
+  const saveBar = el('div', { class:'flex items-center gap-3' });
+  const saveBtn = el('button', { type:'button', class:'px-5 py-2.5 bg-ember text-white rounded text-[13px] font-semibold uppercase tracking-wider hover:bg-ember-dark' }, 'Save site content');
+  const savedNote = el('span', { class:'text-[12px] text-stone-500' }, '');
+  saveBar.appendChild(saveBtn); saveBar.appendChild(savedNote);
+  main.appendChild(saveBar);
+
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true; saveBtn.textContent = 'Saving\u2026';
+    const sections = {
+      brand: fBrand.input.value.trim(),
+      company: fCompany.input.value.trim(),
+      domain: fDomain.input.value.trim(),
+      tagline: fTagline.input.value.trim(),
+      address_lines: fAddr.get(),
+      phones: fPhone.get(),
+      email: fEmail.input.value.trim(),
+      hours: fHours.input.value.trim(),
+      map_embed_src: fMap.input.value.trim(),
+      material_disclaimer: fDisc.input.value.trim(),
+      social_links: fSocial.get(),
+      default_meta_title: fMetaT.input.value.trim(),
+      default_meta_description: fMetaD.input.value.trim(),
+    };
+    const resp = await api('/api/pages/_site', { method:'PATCH', body: JSON.stringify({ sections }) });
+    saveBtn.disabled = false; saveBtn.textContent = 'Save site content';
+    if (resp.ok) { savedNote.textContent = 'Saved. Click Publish to deploy.'; toast('Site content saved.'); }
+    else { savedNote.textContent = 'Save failed.'; toast('Save failed.', 'error'); }
+  });
+}
 
 async function renderPublishSetup(main) {
   main.innerHTML = '<p class="text-stone-500 text-[13px]">Loading\u2026</p>';
